@@ -183,6 +183,7 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
 public import Physlib.Mathematics.ForMathlib.Integration.Basic
 public import Physlib.Mathematics.ForMathlib.IsConst
+public import Physlib.Mathematics.ForMathlib.Kernel.FiniteReversible
 public import Physlib.Mathematics.ForMathlib.LinearMaps
 public import Physlib.Mathematics.ForMathlib.LinearPMap
 public import Physlib.Mathematics.ForMathlib.List
@@ -709,6 +710,7 @@ public import Physlib.SpaceAndTime.WaveVectorSpace.Fourier.Basic
 public import Physlib.SpaceAndTime.WaveVectorSpace.Fourier.SchwartzMap
 public import Physlib.StatisticalMechanics.BoltzmannConstant
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Basic
+public import Physlib.StatisticalMechanics.CanonicalEnsemble.DetailedBalance
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Finite
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Lemmas
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.TwoState
