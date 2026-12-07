@@ -81,6 +81,7 @@ public import Physlib.CondensedMatter.Crystal.Symmetry.Species
 public import Physlib.CondensedMatter.LatticeModels.Basic
 public import Physlib.CondensedMatter.LatticeModels.BiroliMezard
 public import Physlib.CondensedMatter.LatticeModels.BiroliMezardCache
+public import Physlib.CondensedMatter.LatticeModels.BiroliMezardClock
 public import Physlib.CondensedMatter.LatticeModels.BiroliMezardLegality
 public import Physlib.CondensedMatter.LatticeModels.BiroliMezardMoves
 public import Physlib.CondensedMatter.LatticeModels.BiroliMezardTaggedMoves
