@@ -88,6 +88,7 @@ public import Physlib.CondensedMatter.LatticeModels.BiroliMezardTaggedMoves
 public import Physlib.CondensedMatter.LatticeModels.BiroliMezardTags
 public import Physlib.CondensedMatter.LatticeModels.BiroliMezardTrace
 public import Physlib.CondensedMatter.LatticeModels.EdwardsAnderson
+public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonExchange
 public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonFlip
 public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonSweep
 public import Physlib.CondensedMatter.LatticeModels.FixedInventory
