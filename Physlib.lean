@@ -83,6 +83,10 @@ public import Physlib.CondensedMatter.LatticeModels.EdwardsAnderson
 public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonFlip
 public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonSweep
 public import Physlib.CondensedMatter.LatticeModels.FixedInventory
+public import Physlib.CondensedMatter.LatticeModels.NishikawaHukushima
+public import Physlib.CondensedMatter.LatticeModels.NishikawaHukushimaCache
+public import Physlib.CondensedMatter.LatticeModels.NishikawaHukushimaMoves
+public import Physlib.CondensedMatter.LatticeModels.NishikawaHukushimaNearPair
 public import Physlib.CondensedMatter.LatticeModels.PeriodicCubic
 public import Physlib.CondensedMatter.LatticeModels.PeriodicCubicShell
 public import Physlib.CondensedMatter.ManyBody.Basic
