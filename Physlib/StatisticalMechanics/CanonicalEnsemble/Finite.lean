@@ -67,6 +67,19 @@ class IsFinite (𝓒 : CanonicalEnsemble ι) [Fintype ι] : Prop where
   dof_eq_zero : 𝓒.dof = 0
   phase_space_unit_eq_one : 𝓒.phaseSpaceunit = 1
 
+/-- Counting microstates with energy `H` gives the finite canonical ensemble of Landau and
+Lifshitz, §31, with no continuous phase-space factor. [ref: landau_statphys1] -/
+noncomputable def ofFiniteEnergy (H : ι → ℝ) : CanonicalEnsemble ι where
+  energy := H
+  dof := 0
+  μ := Measure.count
+  energy_measurable := measurable_of_countable _
+
+instance (H : ι → ℝ) : IsFinite (ofFiniteEnergy H) where
+  μ_eq_count := rfl
+  dof_eq_zero := rfl
+  phase_space_unit_eq_one := rfl
+
 instance [IsFinite 𝓒] [IsFinite 𝓒1] : IsFinite (𝓒 + 𝓒1) where
   μ_eq_count := by
     rw [μ_add]
@@ -196,6 +209,13 @@ lemma μProd_of_fintype (T : Temperature) [IsFinite 𝓒] (i : ι) :
   simp [probability]
   rw [inv_mul_eq_div]
   rfl
+
+/-- In the absence of energy differences, counting microstates gives the uniform canonical
+law (Landau and Lifshitz, §31). Hard constraints can be imposed by the choice of `ι`. -/
+lemma μProd_zeroEnergy_singleton (T : Temperature) (i : ι) :
+    ((ofFiniteEnergy (fun _ : ι ↦ 0)).μProd kB T).real {i} = (Fintype.card ι : ℝ)⁻¹ := by
+  have h (x : ι) : (ofFiniteEnergy (fun _ : ι ↦ 0)).energy x = 0 := rfl
+  simp [μProd_of_fintype, probability, mathematicalPartitionFunction_of_fintype, h]
 
 lemma meanEnergy_of_fintype [IsFinite 𝓒] (T : Temperature) :
     𝓒.meanEnergy kB T = ∑ i, 𝓒.energy i * 𝓒.probability kB T i := by
