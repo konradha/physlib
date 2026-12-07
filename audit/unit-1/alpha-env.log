@@ -1,0 +1,8 @@
+✔ [75/78] Built runPhyslibAlphaLinters (7.1s)
+✔ [77/78] Built runPhyslibAlphaLinters:c.o (727ms)
+✔ [78/78] Built runPhyslibAlphaLinters:exe (2.6s)
+Results been linted with the following linters:
+#[checkType, defsWithUnderscore, deprecatedNoSince, docBlame, impossibleInstance, nonClassInstance, simpComm, simpNF, structureInType, subsetDotNotationLinter, synTaut, tacticAlt, tacticDocs, unusedArguments, unusedHavesSuffices]
+Starting parallel running on linters on all declarations. Results if any are
+      shown below.
+-- Linting passed for PhyslibAlpha.

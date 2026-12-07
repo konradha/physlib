@@ -1,0 +1,156 @@
+[36m(1/7) Style lint [0m
+[2mThis linter is not checked by GitHub but if you have time please fix these errors.[0m
+
+[36m(2/7) Building [0m
+[32mBuild is successful.[0m
+
+[36m(3/7) File imports [0m
+[32mAll files are imported correctly into Physlib.lean.[0m
+[32mAll files are imported correctly into QuantumInfo.lean.[0m
+
+[36m(3/7) Illegal Imports[0m
+No violations found. All files passed the check.
+
+[36m(3/7) Ensuring all PhyslibAlpha modules imported[0m
+✓ All 875 .lean files in ./PhyslibAlpha are imported in ./PhyslibAlpha.lean
+
+[36m(3/7) ForMathlib imports and uses[0m
+[32mAll 37 files in `Physlib.Mathematics.ForMathlib` import only from `Physlib.Mathematics.ForMathlib` and are used outside of it.[0m
+
+[36m(4/7) TODO tag duplicates [0m
+Checking for duplicate tags.
+[32mLinter finished, no duplicaate tags found.[0m
+
+[36m(5/7) Pseudo attribute linter [0m
+Checking the pseudo attribution in Physlib, QuantumInfo, PhyslibAlpha.
+[32mPseudo results are all correctly attributed: test passed.[0m
+
+
+[36m(5/7) Theorem and lemma linter [0m
+Linting Physlib, QuantumInfo, PhyslibAlpha against scripts/lint/exemptions/Theorems.txt.
+
+[32mThe theorems of Physlib, QuantumInfo, PhyslibAlpha agree with scripts/lint/exemptions/Theorems.txt.[0m
+
+
+[36m(5/7) API map linter [0m
+[ok] Physlib/ClassicalFieldTheory/GaugeTheory/API-map.md (16 done, 10 TODO, 46 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalFieldTheory/GreenOperator/API-map.md (10 done, 0 TODO, 35 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalFieldTheory/KleinGordon/API-map.md (7 done, 0 TODO, 10 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/ConfigurationSpace/API-map.md (2 done, 1 TODO, 3 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/DampedHarmonicOscillator/API-map.md (14 done, 0 TODO, 28 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/HamiltonianMechanics/API-map.md (25 done, 10 TODO, 54 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/HarmonicOscillator/Geometric/API-map.md (13 done, 0 TODO, 37 names ok, 2 need-Lean)
+[ok] Physlib/ClassicalMechanics/Lagrangian/API-map.md (6 done, 6 TODO, 8 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/OrbitalMechanics/API-map.md (10 done, 3 TODO, 21 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/Pendulum/API-map.md (5 done, 0 TODO, 7 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/Pendulum/SimplePendulum/API-map.md (17 done, 1 TODO, 63 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/API-map.md (13 done, 0 TODO, 37 names ok, 0 need-Lean)
+[ok] Physlib/ClassicalMechanics/RigidBody/API-map.md (10 done, 3 TODO, 16 names ok, 0 need-Lean)
+[ok] Physlib/Cosmology/FLRW/API-map.md (30 done, 1 TODO, 117 names ok, 0 need-Lean)
+[ok] Physlib/Electromagnetism/Kinematics/API-map.md (11 done, 1 TODO, 30 names ok, 0 need-Lean)
+[ok] Physlib/FluidDynamics/API-map.md (5 done, 4 TODO, 17 names ok, 0 need-Lean)
+[ok] Physlib/LatticeQFT/API-map.md (0 done, 20 TODO, 0 names ok, 0 need-Lean)
+[ok] Physlib/Particles/BeyondTheStandardModel/TwoHDM/API-map.md (13 done, 2 TODO, 28 names ok, 2 need-Lean)
+[ok] Physlib/Particles/StandardModel/GaugeGroup/API-map.md (11 done, 4 TODO, 75 names ok, 0 need-Lean)
+[ok] Physlib/Particles/StandardModel/HiggsBoson/API-map.md (21 done, 5 TODO, 100 names ok, 0 need-Lean)
+[ok] Physlib/QFT/PerturbationTheory/FeynmanDiagrams/API-map.md (1 done, 6 TODO, 1 names ok, 0 need-Lean)
+[ok] Physlib/QFT/TopologicalFieldTheory/API-map.md (0 done, 17 TODO, 0 names ok, 0 need-Lean)
+[ok] Physlib/QuantumMechanics/Blackbody/API-map.md (4 done, 0 TODO, 16 names ok, 0 need-Lean)
+[ok] Physlib/QuantumMechanics/HilbertSpaces/SpaceD/API-map.md (8 done, 7 TODO, 12 names ok, 0 need-Lean)
+[ok] Physlib/QuantumMechanics/HilbertSpaces/TensorProducts/API-map.md (4 done, 4 TODO, 7 names ok, 0 need-Lean)
+[ok] Physlib/QuantumMechanics/Operators/API-map.md (31 done, 4 TODO, 190 names ok, 0 need-Lean)
+[ok] Physlib/QuantumMechanics/Operators/SpectralTheory/API-map.md (15 done, 2 TODO, 68 names ok, 0 need-Lean)
+[ok] Physlib/QuantumMechanics/QuantumSystem/API-map.md (3 done, 6 TODO, 3 names ok, 1 need-Lean)
+[ok] Physlib/QuantumMechanics/Qubit/API-map.md (9 done, 12 TODO, 55 names ok, 5 need-Lean)
+[ok] Physlib/QuantumMechanics/RectangularBarrier/API-map.md (6 done, 0 TODO, 9 names ok, 0 need-Lean)
+[ok] Physlib/Relativity/Fermions/Dirac/API-map.md (21 done, 5 TODO, 82 names ok, 2 need-Lean)
+[ok] Physlib/Relativity/Fermions/Weyl/API-map.md (15 done, 4 TODO, 140 names ok, 10 need-Lean)
+[ok] Physlib/Relativity/LorentzGroup/API-map.md (10 done, 2 TODO, 17 names ok, 0 need-Lean)
+[ok] Physlib/Relativity/Poincare/API-map.md (12 done, 0 TODO, 43 names ok, 0 need-Lean)
+[ok] Physlib/Relativity/Tensors/API-map.md (68 done, 5 TODO, 320 names ok, 18 need-Lean)
+[ok] Physlib/SpaceAndTime/GalileanGroup/API-map.md (8 done, 1 TODO, 33 names ok, 5 need-Lean)
+[ok] Physlib/SpaceAndTime/ReferenceFrame/API-map.md (15 done, 2 TODO, 24 names ok, 5 need-Lean)
+[ok] Physlib/SpaceAndTime/Space/API-map.md (16 done, 2 TODO, 32 names ok, 8 need-Lean)
+[ok] Physlib/SpaceAndTime/SpaceTime/API-map.md (10 done, 1 TODO, 29 names ok, 2 need-Lean)
+[ok] Physlib/SpaceAndTime/Time/API-map.md (11 done, 3 TODO, 27 names ok, 16 need-Lean)
+[ok] Physlib/SpaceAndTime/TimeAndSpace/API-map.md (6 done, 0 TODO, 28 names ok, 0 need-Lean)
+[ok] Physlib/SpaceAndTime/WaveVectorSpace/API-map.md (12 done, 5 TODO, 36 names ok, 0 need-Lean)
+[ok] Physlib/StatisticalMechanics/CanonicalEnsemble/API-map.md (14 done, 2 TODO, 31 names ok, 1 need-Lean)
+[ok] Physlib/Thermodynamics/Temperature/API-map.md (13 done, 3 TODO, 54 names ok, 4 need-Lean)
+[ok] Physlib/Units/API-map.md (74 done, 4 TODO, 297 names ok, 1 need-Lean)
+
+=== SUMMARY ===
+files=45 claims=793 done=625 todo=168 files_checked=653 names_ok=2286 MISSING_FILE=0 MISSING_NAME=0 need_Lean_env=82 lean_names_in_prose=2
+
+[36m(6/7) Lean linter [0m
+[2mExpect this linter to take a while to run, it can be skipped with
+      lake exe lint_all --fast
+You can manually perform this linter by placing `#lint` at the end of the files you have modified.[0m
+Results been linted with the following linters:
+#[checkType, defsWithUnderscore, deprecatedNoSince, docBlame, impossibleInstance, nonClassInstance, simpComm, simpNF, structureInType, subsetDotNotationLinter, synTaut, tacticAlt, tacticDocs, unusedArguments, unusedHavesSuffices]
+Starting parallel running on linters on all declarations. Results if any are
+      shown below.
+-- Linting passed for Physlib.
+Results been linted with the following linters:
+#[checkType, defsWithUnderscore, deprecatedNoSince, docBlame, impossibleInstance, nonClassInstance, simpComm, simpNF, structureInType, subsetDotNotationLinter, synTaut, tacticAlt, tacticDocs, unusedArguments, unusedHavesSuffices]
+Starting parallel running on linters on all declarations. Results if any are
+      shown below.
+-- Linting passed for QuantumInfo.
+
+[36m(7/7) Transitive imports [0m
+[2mExpect this linter to take a while to run, it can be skipped with
+        lake exe lint_all --fast[0m
+
+
+[31mError: Transitive imports in Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean (please remove them):[0m
+  public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+
+
+[31mError: Transitive imports in Physlib/ClassicalMechanics/HarmonicOscillator/Geometric/PotentialEnergy.lean (please remove them):[0m
+  import Physlib.SpaceAndTime.Space.Module
+
+
+[31mError: Transitive imports in Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/KineticEnergy.lean (please remove them):[0m
+  import Mathlib.Tactic.Ring
+
+
+[31mError: Transitive imports in Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/MomentOfInertia.lean (please remove them):[0m
+  import Mathlib.Tactic.Ring
+
+
+[31mError: Transitive imports in Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Virial.lean (please remove them):[0m
+  import Mathlib.Tactic.Ring
+
+
+[31mError: Transitive imports in Physlib/Electromagnetism/Kinematics/EMPotential.lean (please remove them):[0m
+  public import Physlib.Mathematics.Calculus.ParametricIntegration
+
+
+[31mError: Transitive imports in Physlib/QFT/Euclidean/GlimmJaffe/Axioms.lean (please remove them):[0m
+  public import Mathlib.Analysis.Normed.Module.WeakDual
+
+
+[31mError: Transitive imports in Physlib/QFT/Euclidean/GlimmJaffe/FieldConfiguration.lean (please remove them):[0m
+  public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+
+
+[31mError: Transitive imports in Physlib/Relativity/LorentzAlgebra/Basis.lean (please remove them):[0m
+  public import Mathlib.LinearAlgebra.Dimension.Finrank
+
+
+[31mError: Transitive imports in Physlib/SpaceAndTime/Space/Derivatives/Curl.lean (please remove them):[0m
+  public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+  public import Mathlib.Tactic.Cases
+
+
+[31mError: Transitive imports in Physlib/SpaceAndTime/SpaceTime/TimeSlice.lean (please remove them):[0m
+  public import Mathlib.Topology.Algebra.Module.Equiv.Basic
+
+
+[31mError: Transitive imports in Physlib/SpaceAndTime/TimeAndSpace/ConstantTimeDist.lean (please remove them):[0m
+  public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+
+
+[31mError: Transitive imports in Physlib/SpaceAndTime/TimeAndSpace/TestFunctions/Schwartz.lean (please remove them):[0m
+  public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+

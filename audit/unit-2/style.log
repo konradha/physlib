@@ -1,0 +1,13 @@
++ touch scripts/lint/exemptions/style-exceptions.txt
++ touch scripts/lint/exemptions/LinterExemption.txt
++ xargs ./scripts/lint/required/lint-style.py
++ grep -vxF -f scripts/lint/exemptions/LinterExemption.txt
++ git ls-files 'Physlib/*.lean' 'QuantumInfo/*.lean'
+++ find . -name '*.lean' -type f '(' -perm -u=x -o -perm -g=x -o -perm -o=x ')'
++ executable_files=
++ [[ -n '' ]]
+++ sort --ignore-case
+++ git ls-files
+++ uniq -D --ignore-case
++ ignore_case_clashes=
++ '[' -n '' ']'

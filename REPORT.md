@@ -1,0 +1,254 @@
+# Finite lattice models: author’s review dossier
+
+Upstream baseline: `leanprover-community/physlib@d0fd66544a9d230412656f15c2f90395c37bba67`; fork `konradha/physlib`. This dossier and validation harness are outside the upstream PRs.
+
+**Start here.** Units 1 and 2 can be reviewed independently against upstream `master`. Review 3 against 2 and 4 against 1; waiting for each parent to merge avoids reviewing it twice. The separate `glass/review-notes` branch is evidence for the author, not a fifth PR.
+
+| Review unit | Branch on `konradha/physlib` | Review against | Commit | Added lines |
+|---|---|---|---|---:|
+| 1. Follow a signed bond across a seam | `glass/periodic-cubic` | upstream baseline | [`62a859eb9f`](https://github.com/konradha/physlib/commit/62a859eb9f) | 113 |
+| 2. Turn finite flux balance into invariance of Physlib's canonical measure | `glass/finite-detailed-balance` | upstream baseline | [`3187a770e8`](https://github.com/konradha/physlib/commit/3187a770e8) | 183 |
+| 3. Account for rejections in exact Metropolis | `glass/exact-metropolis` | unit 2 | [`994ad73097`](https://github.com/konradha/physlib/commit/994ad73097) | 118 |
+| 4. Evaluate the EA energy for fixed disorder | `glass/edwards-anderson` | unit 1 | [`c9b2711f57`](https://github.com/konradha/physlib/commit/c9b2711f57) | 86 |
+
+**Reproduce the CPU comparison.** Check out unit 4, build `Physlib.CondensedMatter.LatticeModels.EdwardsAnderson`, then run `PHYSLIB_ROOT=/path/to/physlib LATTICE_GLASS_ROOT=/path/to/lattice-glass bash crosscheck.sh` from the evidence branch. The header fingerprints below identify the input checkout. Without the C++ headers, replay the saved fixtures from the unit-4 checkout with `lake env lean --run /path/to/evidence/CheckVectors.lean /path/to/evidence/ea-vectors.tsv`; this checks the Lean side against existing CPU outputs without regenerating them.
+
+**Verification outcome.** All four branch snapshots built on the upstream-pinned toolchain. Physlib and QuantumInfo environment linters, the PhyslibAlpha build and environment linter, import and declaration checks, module documentation, API maps, auxiliary scripts, Python style and Alpha Python checks passed locally. `codespell` found no errors in the five new Lean modules. The optional final `lint_all` step remains red on every branch: its complete set of 13 file/import diagnostics matches the clean upstream baseline, including the individual imports. See `audit/` for the logs. No hosted PR checks were run. The 16 audited lemmas below introduce no new axioms; they use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Proposed branch order
+
+1. Periodic cubic coordinates and signed axial steps. Use `Fin 3 → ZMod L`; the bond index is a site and a positive axis, not a deduplicated pair of sites. Distinguish `L > 0`, `L ≥ 2`, `L ≥ 3`, and even `L`.
+2. A finite singleton-flux criterion for Mathlib’s existing `Kernel.IsReversible`. No new stationary-distribution API.
+3. Exact-real symmetric-proposal Metropolis: a Markov kernel including rejection mass, reversible for the supplied positive target. Use Mathlib composition/invariance. This is not a theorem about a rounded threshold or a deterministic seeded tape.
+4. Executable integer Edwards–Anderson Hamiltonian and a Physlib finite `CanonicalEnsemble` conditional on one quenched bond field. No parallel Gibbs measure. Use integer CPU comparison vectors at L=3 and L=4, distinguishing energy evaluation from the even-side production sweep.
+
+Pause at the first-four-PR gate for the user’s Zulip response. Do not post or open PRs. BM and NH specifications belong in this dossier before model work. Additional model proofs and Phase 2 are not authorized at this gate. Each branch must pass build, linters and axiom checks before being called ready.
+
+## What is the source of truth?
+
+Unless marked **alternate**, `file:line` below is relative to `/home/fritz/code/lattice-glass/solid-final`. The enclosing checkout is `konradha/lattice-glass`, `feature/three-model-mc`, `753147d80feed6e37eb2f9377659eae9adf09beb`. The EA implementation in `models/ea/` is **untracked**: an upstream commit link does not identify it. SHA-256 fingerprints of the local sources used here:
+
+| `models/ea/` file | SHA-256 |
+|---|---|
+| `ea_device_core.hpp` | `3a4bd8f114f6565ae0124c8ec3ca40b796830cfe03decbaf7976ae73a11aba1c` |
+| `ea_device_storage.hpp` | `ff4772c975f481fe1bc146084721f725676e57f21395a6024cfc0a930caefb51` |
+| `ea_device_kernels.hpp` | `451ca47251515a8c5c5b691de273350367deb140b3345a456fc6dfa72aefb4ad` |
+| `ea_device.cu` | `56157faf52edd87dae738dd5044c410ff585e760d2136e57ae5033ac324d8cb7` |
+| `ea_oracle.cpp` | `2c5435293acb4e8d72509d5830180ba55a95255d9889ccf72035a7114bbaf86a` |
+
+BM is absent from the designated tree: `../ARCHITECTURE.md:3–9` gates it; the `bm` name in `models/nh_cavity/model_interface.py:21` is not a sampler. In particular, the squared-deviation energy in `common/lattice.hpp:41–50` is NH, **not** a soft or hard BM oracle. The separately identified BM implementation below is not a substitute for missing evidence from this checkout.
+
+## Shared geometry and equilibrium convention
+
+Take an integer $L>0$, sites $\Lambda=(\mathbb Z/L\mathbb Z)^3$, volume $V=L^3$, with steps $x\mapsto x\pm e_d$ for three axes. Flat CPU index is $x+L(y+Lz)$; see `common/lattice.hpp:70–86`. Each step's inverse is the opposite step. There are six **directions**, not necessarily six distinct sites. At $L=1$ all are loops; at $L=2$ opposite steps share endpoints; at $L\ge3$ neighbors are distinct; at $L=3$ there are axial triangles; at $L\ge4$ adjacent sites have no common neighbor. Checkerboard parity wraps consistently only for even $L$. `ZMod 0` is not a finite periodic axis. A simple graph or Physlib's [periodic graph](https://github.com/leanprover-community/physlib/blob/d0fd66544a9d230412656f15c2f90395c37bba67/Physlib/CondensedMatter/Crystal/PeriodicGraph.lean) can express adjacency, but would lose the two independent bonds at $L=2$ if used to deduplicate the Hamiltonian.
+
+For a nonempty finite configuration space $S$, counting measure and dimensionless energy $H$, use $\pi_\beta(x)=w(x)/\sum_{y\in S}w(y)$, $w(x)=\exp(-\beta H(x))$. Take positive absolute temperature, with the physical conversion $\beta=1/(k_B T)$; simulation temperatures absorb $k_B$ and the energy scale. Use Physlib's [finite `CanonicalEnsemble`](https://github.com/leanprover-community/physlib/blob/d0fd66544a9d230412656f15c2f90395c37bba67/Physlib/StatisticalMechanics/CanonicalEnsemble/Finite.lean) with zero continuous degrees of freedom and unit phase-space factor; `μProd` is already its normalized measure. For hard constraints take the **allowed subtype** and zero energy there; do not encode infinity as a real number. No theorem about ergodicity, mixing, or convergence from a chosen initializer follows from invariance.
+
+## EA — quenched Edwards–Anderson spin glass
+
+**State and energy.** Fix the disorder *before* forming the measure: $J:\Lambda\times\{1,2,3\}\to\{-1,1\}$ (the bimodal disorder law draws independent equiprobable signs). A state is $\sigma:\Lambda\to\{-1,1\}$. Each positive bond contributes once:
+$$H_J(\sigma)=-\sum_{x,d}J_{x,d}\sigma_x\sigma_{x+e_d}.$$
+This is [Janus, §II A, Eq. (1)](https://arxiv.org/pdf/1310.2910); `models/ea/ea_device_core.hpp:93–101` computes $2\,\#\{\text{unsatisfied positive bonds}\}-3V$. The ensemble is conditional on this one $J$, **not** annealed over disorder. Global spin reversal leaves $H_J$ unchanged.
+
+**One flip.** For $L\ge2$ flip only $\sigma_x$. The full energy difference is
+$$2\sigma_x\sum_d(J_{x,d}\sigma_{x+e_d}+J_{x-e_d,d}\sigma_{x-e_d})=12-4u,$$
+where $u$ counts the six incident unsatisfied bonds before the flip. This follows by cancelling all other terms; it retains both parallel edges at $L=2$ and does **not** apply to self-bonds at $L=1$. See `models/ea/ea_device_core.hpp:48–65` and scalar `ea_oracle.cpp:58–81` under the same directory. With a fixed-site proposal (or a state-independent random site), exact Metropolis accepts with $\min(1,e^{-\beta\Delta H})$.
+
+**Schedules and replicas.** The scalar oracle chooses sites uniformly with replacement, eight attempts per sweep on the $2^3$ torus, no temperature exchange (`models/ea/ea_oracle.cpp:103–123,186`). Production accepts even $2\le L\le32$ and $2\le K\le256$ strictly increasing positive temperatures (`models/ea/ea_device.cu:53–61`). Within each temperature and each of two families, it attempts every site once, color 0 then color 1. Parity is $(x+y+z)\bmod 2$ (`models/ea/ea_device_core.hpp:44–46`; `ea_device_kernels.hpp:92–101`). Under *independent ideal draws at different sites*, same-color updates use unaffected neighbors, so their parallel half-sweep equals a composition of single-site kernels. Invariance composes; reversibility of the ordered two-color sweep is not claimed. A shared acceptance word across disorder lanes couples samples and does not justify product independence (`ea_device_core.hpp:65–84`).
+
+After each sweep propose adjacent temperature-slot transpositions, disjoint pairs beginning at index `sweep % 2`. For neighboring inverse temperatures $\beta_c>\beta_h$ and energies $E_c,E_h$, the product-weight ratio for swapping the configurations is $\exp[(\beta_c-\beta_h)(E_c-E_h)]$. Accept with the minimum of one and this ratio in the **ideal** kernel. The source compares a cutoff and swaps spin arrays, energies and replica labels (`models/ea/ea_device_core.hpp:109–124`, `ea_device_kernels.hpp:102–107`); the disorder is unchanged. The ideal product measure is over temperature slots conditional on their common disorder. Two implementation families, not Janus's four replicas, are used for overlap observables; see [Janus §II B, Eqs. (2)–(9)](https://arxiv.org/pdf/1310.2910). The generic swap theorem would not certify a seeded ladder trajectory.
+
+**Why exact-real invariance cannot be a machine claim.** Production compares a 32-bit uniform word to a host cutoff `floor(ldexp(exp(exponent),32))` for uphill flips and exchanges (`models/ea/ea_device_storage.hpp:70,95–99`). The scalar oracle instead truncates a long-double exponential scaled by $2^{64}$ (`models/ea/ea_oracle.cpp:103–121`). With ideal uniform words the acceptance probability is the *stored integer* divided by $2^b$; even perfect computation of the floor would generally not give $e^{-\beta d}$. A fixed seed is deterministic, not the kernel's probability measure.
+
+For a direct **non-invariance** witness let all bonds and spins be $+1$, take $L=4$, $\beta=4$. Each flip costs 12 and $e^{-48}<2^{-64}<2^{-32}$: both widths give zero uphill probability. Yet the state with a single minus at the proposed site flips downhill back to all-plus with probability one given that site. Under random-site updates that site's probability is $1/V$; under a fixed-site update choose the defect at that site. Thus all-plus retains its entire positive canonical mass and receives additional positive mass. This is failure of stationarity, not merely failure of a balance proof. The 64-bit calculation also applies on the scalar oracle's actual $L=2$ multigraph; the $L=4$ case does not claim that oracle accepts variable sizes.
+
+## NH — Nishikawa–Hukushima lattice glass
+
+**State and energy.** Fix integer inventories $n_1,n_2\ge0$, $n_1+n_2\le V$. A site contains vacancy 0, type 1, or type 2; let $m_x$ count occupied signed neighbors. The CPU energy in units of $A$ is
+$$H/A=\sum_{x:s_x\ne0}(m_x-\ell_{s_x})^2,\qquad \ell_1=3,\quad\ell_2=5.$$
+This matches [Nishikawa–Hukushima, Eq. (1)](https://arxiv.org/pdf/2003.02872) and [Nishikawa–Berthier, Eq. (1) and text before Eq. (2)](https://arxiv.org/pdf/2307.08110). At density .75 the .30/.45 fractions of *sites* are .4/.6 fractions of *particles*. Do not require these fractions to hold exactly for arbitrary $L$; `driver.py:72–89` rounds each desired count to nearest integer (half up). `common/lattice.hpp:35–61,88–93` sums local energies from species and six occupancy bits.
+
+**One counted attempt.** Nonlocal: draw an ordered pair of uniform sites independently, denominator $V^2$; local: draw a uniform site and one of six uniform directions, denominator $6V$. Propose swapping contents. Equal endpoints or equal species are holding events; *do not redraw until unlike*. Distinct species include vacancy, so both a particle hop and an exchange of types are possible. A sweep is $V$ raw attempts; `both` performs one sweep of each kind. Sources: `common/sweeps_cpu.hpp:42–61,72–95,145–166`, `cpu/fast.hpp:25–42,148–159`. The nonlocal unlike-conditioned law described by a reading of the 2024 paper instead has denominator $V^2-\sum_{s=0}^2n_s^2$; the number of unlike *neighbor* pairs need not even be constant. These are different clocks and kernels. Raw unconditioned proposals are symmetric by reversing a transposition or directed edge; species counts are conserved. With real Metropolis this gives canonical invariance on the fixed-count space. The CPU instead accepts nonpositive delta, otherwise compares to a split 64-bit cutoff, reading the low word only on a high-word tie (`common/efma.hpp:38–47,56–80`). This does not exactly realize the Boltzmann ratio.
+
+**Energy-difference domain.** For a swap, recomputing post-minus-pre local energies on the union of the endpoints and their neighbor sets, counting each site once, is the specification. An occupied–occupied exchange changes only the endpoint energies. For a hop $a\to b$, the optimized `cpu/fast.hpp:123–146` corrects endpoint adjacency or subtracts 2 per occupied common neighbor; these cases are mutually exclusive only when adjacent endpoints do not share neighbors. Packaged trajectories require $4\le L\le21$ (`driver.py:72–78`).
+
+At $L=3$, place type 1 at $a=(0,0,0)$ and $c=(2,0,0)$, all else empty; hop $a$ to $b=(1,0,0)$. Both old and new energies are $2(1-3)^2=8$. Here $m_a=1,m_b=2$ and $c$ neighbors both. In `cpu/fast.hpp:13–20,48–51,123–146`, the two potentials are $-5,-1$: the pre-correction half-delta is $(-1)-(-5)-3\cdot2=-2$. The adjacency branch subtracts $1+2-2\cdot3=-3$ but skips the shared-neighbor decrement; it returns $2(-2+3)=+2$, not zero. This falsifies an unrestricted cached-delta lemma, **not** the Hamiltonian or the supported production driver.
+
+## BM — paper model; alternate implementation only
+
+[Biroli–Mézard, lattice constraint and canonical dynamics](https://arxiv.org/pdf/cond-mat/0106309) bound the number of occupied neighbors by species, not by a quadratic energy. Their binary mixture is not [Darst–Reichman–Biroli, §II's t154 mixture](https://arxiv.org/pdf/0911.0479). In t154, occupied type $s\in\{1,2,3\}$ requires $m_x\le s$. Of $P$ particles, 10%, 50%, 40% are of types 1, 2, 3. At fixed inventory the target is uniform on the **nonempty legal set**. Local translational dynamics are canonical; the grand-canonical insertion/deletion experiments in the papers are different ensembles. Do not attribute a nonlocal preparation clock to physical local dynamics.
+
+**Alternate only: `/home/fritz/code/lattice-exploration` @ [`2a0caa9`](https://github.com/konradha/lattice-exploration/tree/2a0caa9).** This is a fixed $L=15$, $V=3375$ implementation. Sites carry vacancy or a unique tag $1,\ldots,P$; contiguous tag intervals give the three species. $P>0$ is a multiple of ten, $P\le V$; the constructive initializer is limited to $P\le1830$ and is not an equilibrium draw. See [`native/common/bm.hpp:17–24,83–85,101–132`](https://github.com/konradha/lattice-exploration/blob/2a0caa9/native/common/bm.hpp#L17-L132). Its two modes:
+
+* **Nonlocal.** Draw two uniform sites with replacement and redraw the **whole pair** until species differ (vacancy counts as species 0; distinct tags of the same species do not qualify). Given a counted attempt, each eligible ordered pair has probability $1/(V^2-\sum_{s=0}^3 n_s^2)$. Swap tags if the result satisfies all constraints, else hold. The denominator depends only on inventory.
+* **Local.** Draw site and uniform direction; redraw if the **source** is vacant. Each occupied source/direction has probability $1/(6P)$. An occupied destination is a counted rejection, even for unlike species. Otherwise hop the tag iff the resulting packing is legal; an illegal hop is a counted rejection, not a redraw.
+
+[`native/common/bm.hpp:26–80`](https://github.com/konradha/lattice-exploration/blob/2a0caa9/native/common/bm.hpp#L26-L80) implements eligibility, legality, tag swap and count updates. [`native/cpu/bm.cpp:38–76`](https://github.com/konradha/lattice-exploration/blob/2a0caa9/native/cpu/bm.cpp#L38-L76) advances the raw cursor even on redraws, but counts **$P$ eligible attempts** per sweep. Each accepted transposition preserves every unique tag, every species count and legality. Its reverse has the same proposal weight in the new state (opposite direction for a hop); holds balance themselves. Hence the ideal eligible-attempt kernels preserve the uniform tagged law, regardless of communicating classes. Forgetting tags gives uniformity on species states: every legal species state has exactly $n_1!n_2!n_3!$ tag assignments. Neither constant is true by merely assuming that each move “chooses an allowed swap”; redrawing until legal would require a new normalization argument.
+
+## Proposed proof boundaries and prior art
+
+| Branch | What a physicist gets | Candidate result and boundary |
+|---|---|---|
+| 1. Cubic directions | Move across a periodic seam without silently deleting a bond. | Opposite signed steps cancel for any positive side. Keep direction and bond indices even when endpoints coincide. |
+| 2. Finite balance | Check a finite table of flows rather than all pairs of measurable sets. | On finite discrete states, singleton balance $\pi(x)K(x,y)=\pi(y)K(y,x)$ implies `Kernel.IsReversible` by finite sums. Reuse [`IsReversible.invariant` and `Invariant.comp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Invariance.lean); do not introduce a second stationarity predicate. |
+| 3. Exact Metropolis | Rejected proposals stay put; probability is neither lost nor created. | Given symmetric stochastic $q$ and positive $w$, set $K(x,y)=q(x,y)\min(1,w(y)/w(x))$ off diagonal, $K(x,x)=1-\sum_{y\ne x}K(x,y)$. Off-diagonal flux is $q(x,y)\min(w(x),w(y))/Z$. Self-proposals need no separate assumption. This proves reversibility for the ideal kernel only. |
+| 4. EA energy and ensemble | Compute an integer energy and identify the thermal distribution for that disorder sample. | Use the positive-bond sum above and the existing finite canonical ensemble, not a new measure API. No random-number or equilibration claim. |
+
+[HopfieldNet's `Markov.lean`](https://github.com/mkaratarakis/HopfieldNet/blob/master/HopfieldNet/Markov.lean) treats Gibbs updates, stationarity and detailed balance. Its [`MCMC/Finite/MetropolisHastings.lean`](https://github.com/mkaratarakis/HopfieldNet/blob/master/MCMC/Finite/MetropolisHastings.lean) already contains the more general *matrix* Hastings construction and reversibility; [`toKernel.lean`](https://github.com/mkaratarakis/HopfieldNet/blob/master/MCMC/Finite/toKernel.lean) connects matrix balance to kernels. The proposed branch is a small kernel-native interface at Physlib's Mathlib pin, **not** a claim of the first Lean MH proof. [phasetr's heat-bath invariance](https://github.com/phasetr/ising-model/blob/bb1a2dd19c8b70f33201daf130729ddb4790b66f/IsingModel/Dobrushin/HeatBathInvariance.lean) proves that single-site conditional resampling preserves finite-volume Ising Gibbs expectations. That is relevant prior art but a different update rule from accepting or rejecting a proposed EA flip. Neither external library is a new dependency.
+
+After maintainer feedback only: EA flip-difference, ideal color sweep invariance and one replica swap; BM inventory/legality and ideal uniform invariance if the alternate reference is approved; NH affected-set delta, restricted cached-delta equivalence and exact-real sweep invariance. Cavity conditioning, overlap observables, thermodynamic limits and mixing are outside the four-branch gate.
+
+## Cross-check protocol (plan, not results)
+
+* Archive input arrays, integer inventories, flattening/sign convention, seed, source revision or file hashes, compiler/toolchain, and **which unchanged CPU routine** supplied each expected output. Compare exact integers and retain any failing case. A reimplementation is a secondary oracle, not a simulator export.
+* EA: at **each** of $L=3,4$ use at least 100 configurations with quenched bonds, compare Lean $H$ to CPU `full_energy`; include all-satisfied energy $-3V$, one flipped spin, mixed signs and periodic seams. $L=3$ exercises the energy routine only, not a production checkerboard sweep. At $L=2$ keep the scalar multiedge test. Separate integer comparisons from floating-point ensemble checks.
+* NH (later): 100 configurations per size $L=3,4$, full packed Hamiltonian versus recomputation with masks rebuilt from the site types. Include equal types, particle–particle, far, adjacent and shared-neighbor hops. At $L=3$ keep the triangle as a **negative** cached-delta test; no public trajectory claim. Check supported deltas and species conservation at $L=4$.
+* BM (later, source designation required): small $L=3,4$ **mathematical** tests can enumerate or recompute packing on selected configurations (at least 100 per size); they cannot come from the fixed-$15$ oracle. For actual alternate-source comparison at $L=15$, use tagged legal and illegal fixtures, full post-swap `native/tests/bm_exact.cpp:43–75`, individual inventories and raw/eligible clocks. Distinguish hand vectors, independent specifications and binary exports.
+* For each proposed PR record its exact commit, changed line count (at most 200, aim under 100), build, repository linters and `#print axioms` results before calling it ready. No test counts, execution results, or axiom audits are asserted by this specification.
+
+## Zulip draft — not posted
+
+> I propose a small series on finite periodic Monte Carlo models: cubic directions, a finite detailed-balance bridge, exact symmetric Metropolis, and the quenched EA Hamiltonian using `CanonicalEnsemble.μProd`. The machine sampler's rounded thresholds are explicitly not a claim about invariance of the exact Gibbs measure.
+>
+> 1. Are proofs that specific finite Monte Carlo moves preserve their equilibrium ensembles in scope for Physlib core?
+> 2. Would the finite singleton-balance bridge and exact symmetric-proposal Metropolis result belong in Mathlib instead, with Physlib using its existing kernel API?
+> 3. After the EA example, would you prefer the Nishikawa–Hukushima lattice glass in Physlib core or PhyslibAlpha?
+
+## Verified declarations and axiom dependencies
+
+Pinned Lean 4.36.0; the following is actual `#check @…` and `#print axioms …` output, not proposed syntax. Each declaration elaborated. The exact-real comparison is not a simulator claim. The first and fourth review units share the cubic geometry; the second and third share finite detailed balance. Units 1 and 2 have no dependency on each other.
+
+```lean
+@Physlib.CondensedMatter.PeriodicCubic.negStep_posStep : ∀ {L : ℕ} (x : Physlib.CondensedMatter.PeriodicCubic.Site L)
+  (d : Fin 3), Physlib.CondensedMatter.PeriodicCubic.negStep (Physlib.CondensedMatter.PeriodicCubic.posStep x d) d = x
+'Physlib.CondensedMatter.PeriodicCubic.negStep_posStep' depends on axioms: [propext, Quot.sound]
+@Physlib.CondensedMatter.PeriodicCubic.posStep_negStep : ∀ {L : ℕ} (x : Physlib.CondensedMatter.PeriodicCubic.Site L)
+  (d : Fin 3), Physlib.CondensedMatter.PeriodicCubic.posStep (Physlib.CondensedMatter.PeriodicCubic.negStep x d) d = x
+'Physlib.CondensedMatter.PeriodicCubic.posStep_negStep' depends on axioms: [propext, Quot.sound]
+Physlib.CondensedMatter.PeriodicCubic.card_bondIndex : ∀ (L : ℕ) [inst : NeZero L],
+  Fintype.card (Physlib.CondensedMatter.PeriodicCubic.Site L × Fin 3) = L ^ 3 * 3
+'Physlib.CondensedMatter.PeriodicCubic.card_bondIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Physlib.CondensedMatter.PeriodicCubic.signedStep_injective : ∀ {L : ℕ},
+  3 ≤ L →
+    ∀ (x : Physlib.CondensedMatter.PeriodicCubic.Site L),
+      Function.Injective (Physlib.CondensedMatter.PeriodicCubic.signedStep x)
+'Physlib.CondensedMatter.PeriodicCubic.signedStep_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+```lean
+@ProbabilityTheory.Kernel.isReversible_iff_singleton : ∀ {α : Type u_1} [inst : MeasurableSpace α]
+  {κ : ProbabilityTheory.Kernel α α} {μ : MeasureTheory.Measure α} [Fintype α] [MeasurableSingletonClass α],
+  κ.IsReversible μ ↔ ∀ (x y : α), μ {x} * (κ x) {y} = μ {y} * (κ y) {x}
+'ProbabilityTheory.Kernel.isReversible_iff_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Kernel.invariant_of_finite_mixture : ∀ {α : Type u_1} [inst : MeasurableSpace α]
+  {κ : ProbabilityTheory.Kernel α α} {μ : MeasureTheory.Measure α} {ι : Type u_2} [inst_1 : Fintype ι]
+  (p : ι → ENNReal),
+  ∑ i, p i = 1 →
+    ∀ (η : ι → ProbabilityTheory.Kernel α α),
+      (∀ (i : ι), (η i).Invariant μ) → (∀ (x : α), κ x = ∑ i, p i • (η i) x) → κ.Invariant μ
+'ProbabilityTheory.Kernel.invariant_of_finite_mixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+```lean
+@CanonicalEnsemble.isReversible_μProd_of_boltzmann_balance : ∀ {ι : Type} [inst : Fintype ι] [Nonempty ι]
+  [inst_2 : MeasurableSpace ι] [MeasurableSingletonClass ι] (𝓒 : CanonicalEnsemble ι) [𝓒.IsFinite]
+  (kB : BoltzmannConstant) (T : Temperature) {κ : ProbabilityTheory.Kernel ι ι},
+  (∀ (i j : ι),
+      ENNReal.ofReal (Real.exp (-↑(Temperature.β kB T) * 𝓒.energy i)) * (κ i) {j} =
+        ENNReal.ofReal (Real.exp (-↑(Temperature.β kB T) * 𝓒.energy j)) * (κ j) {i}) →
+    κ.IsReversible (CanonicalEnsemble.μProd kB 𝓒 T)
+'CanonicalEnsemble.isReversible_μProd_of_boltzmann_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@CanonicalEnsemble.invariant_μProd_of_boltzmann_balance : ∀ {ι : Type} [inst : Fintype ι] [Nonempty ι]
+  [inst_2 : MeasurableSpace ι] [MeasurableSingletonClass ι] (𝓒 : CanonicalEnsemble ι) [𝓒.IsFinite]
+  (kB : BoltzmannConstant) (T : Temperature) {κ : ProbabilityTheory.Kernel ι ι} [ProbabilityTheory.IsMarkovKernel κ],
+  (∀ (i j : ι),
+      ENNReal.ofReal (Real.exp (-↑(Temperature.β kB T) * 𝓒.energy i)) * (κ i) {j} =
+        ENNReal.ofReal (Real.exp (-↑(Temperature.β kB T) * 𝓒.energy j)) * (κ j) {i}) →
+    κ.Invariant (CanonicalEnsemble.μProd kB 𝓒 T)
+'CanonicalEnsemble.invariant_μProd_of_boltzmann_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+```lean
+@ProbabilityTheory.Metropolis.accepted_univ_le_one : ∀ {α : Type u_1} [Fintype α] [inst : MeasurableSpace α]
+  [MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α)
+  [ProbabilityTheory.IsMarkovKernel q] (x : α), (ProbabilityTheory.Metropolis.accepted π q x) Set.univ ≤ 1
+'ProbabilityTheory.Metropolis.accepted_univ_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.kernel_apply_of_ne : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : MeasurableSpace α]
+  [inst_2 : MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α) {x y : α},
+  x ≠ y → ((ProbabilityTheory.Metropolis.kernel π q) x) {y} = ProbabilityTheory.Metropolis.acceptance π x y * (q x) {y}
+'ProbabilityTheory.Metropolis.kernel_apply_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.kernel_apply_self : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : MeasurableSpace α]
+  [inst_2 : MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α) (x : α),
+  ((ProbabilityTheory.Metropolis.kernel π q) x) {x} =
+    ProbabilityTheory.Metropolis.acceptance π x x * (q x) {x} +
+      (1 - (ProbabilityTheory.Metropolis.accepted π q x) Set.univ)
+'ProbabilityTheory.Metropolis.kernel_apply_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.mass_mul_acceptance : ∀ {α : Type u_1} [inst : MeasurableSpace α]
+  (π : MeasureTheory.Measure α) [MeasureTheory.IsFiniteMeasure π] {x : α},
+  0 < π {x} → ∀ (y : α), π {x} * ProbabilityTheory.Metropolis.acceptance π x y = min (π {x}) (π {y})
+'ProbabilityTheory.Metropolis.mass_mul_acceptance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.isReversible : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : MeasurableSpace α]
+  [inst_2 : MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α)
+  [MeasureTheory.IsFiniteMeasure π],
+  (∀ (x : α), 0 < π {x}) →
+    (∀ (x y : α), (q x) {y} = (q y) {x}) → (ProbabilityTheory.Metropolis.kernel π q).IsReversible π
+'ProbabilityTheory.Metropolis.isReversible' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.invariant : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : MeasurableSpace α]
+  [inst_2 : MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α)
+  [ProbabilityTheory.IsMarkovKernel q] [MeasureTheory.IsFiniteMeasure π],
+  (∀ (x : α), 0 < π {x}) → (∀ (x y : α), (q x) {y} = (q y) {x}) → (ProbabilityTheory.Metropolis.kernel π q).Invariant π
+'ProbabilityTheory.Metropolis.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+```lean
+@Physlib.CondensedMatter.EdwardsAnderson.energy_globalReversal : ∀ {L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool)
+  (σ : Physlib.CondensedMatter.PeriodicCubic.Site L → Bool),
+  (Physlib.CondensedMatter.EdwardsAnderson.energy J fun x => !σ x) = Physlib.CondensedMatter.EdwardsAnderson.energy J σ
+'Physlib.CondensedMatter.EdwardsAnderson.energy_globalReversal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.EdwardsAnderson.μProd_singleton : ∀ {L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool) (kB : BoltzmannConstant) (T : Temperature)
+  (σ : Physlib.CondensedMatter.PeriodicCubic.Site L → Bool),
+  (CanonicalEnsemble.μProd kB (Physlib.CondensedMatter.EdwardsAnderson.ensemble J) T).real {σ} =
+    Real.exp (-↑(Temperature.β kB T) * ↑(Physlib.CondensedMatter.EdwardsAnderson.energy J σ)) /
+      ∑ τ, Real.exp (-↑(Temperature.β kB T) * ↑(Physlib.CondensedMatter.EdwardsAnderson.energy J τ))
+'Physlib.CondensedMatter.EdwardsAnderson.μProd_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+## Executable CPU comparison: EA
+
+The C++ fixture calls `ea::full_energy` directly on the unmodified host-side state and bonds. `CheckVectors.lean` uses the shipped `EdwardsAnderson.energy`, not a second Lean energy calculator. For **each** of L=3 and L=4, 128 generated states with quenched disorder and three wraparound-axis probes agreed: **262/262, zero mismatches**. Fixed seed `0x45415f56454354`, x-fastest site indexing, a set bit denotes −1. L=3 runs the integer energy, not an odd-side checkerboard trajectory. The exact exported vectors and their SHA256 are included. No NH or BM agreement count is claimed at this gate.
+
+```text
+3a4bd8f114f6565ae0124c8ec3ca40b796830cfe03decbaf7976ae73a11aba1c  ea_device_core.hpp
+451ca47251515a8c5c5b691de273350367deb140b3345a456fc6dfa72aefb4ad  ea_device_kernels.hpp
+ff4772c975f481fe1bc146084721f725676e57f21395a6024cfc0a930caefb51  ea_device_storage.hpp
+7dc2478f534d11a92b3755fd5aabae565d1c1ffc80703b62afef3b684ac8133e  vectors.tsv
+EA energy agrees in all 262 cases (128 random + 3 seam probes per side).
+```
+
+## Author sign-off requirements
+
+Physlib requires human verification of source references, statements and proofs, and human-only reviewer communications. No PR description has been written and no PR or Zulip message has been posted. Candidate theorem (for maintainers to decide): exact Metropolis invariant measure. All new results use `lemma`; no theorem-list exemption was added.
+
+## Repository lint exception accepted by author
+
+`lake exe lint_all` on the **untouched** upstream revision ends with `redundant_imports` failing on the following existing files. This is an optional additional lint, not an exemption from any required CI lint. The author chose to leave these files unchanged and require identical diagnostics rather than include unrelated import edits. The table names each file and its flagged imports.
+
+| Upstream source | Pre-existing transitive imports |
+|---|---|
+| `Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean` | `Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs` |
+| `Physlib/ClassicalMechanics/HarmonicOscillator/Geometric/PotentialEnergy.lean` | `Physlib.SpaceAndTime.Space.Module` |
+| `Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/KineticEnergy.lean` | `Mathlib.Tactic.Ring` |
+| `Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/MomentOfInertia.lean` | `Mathlib.Tactic.Ring` |
+| `Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Virial.lean` | `Mathlib.Tactic.Ring` |
+| `Physlib/Electromagnetism/Kinematics/EMPotential.lean` | `Physlib.Mathematics.Calculus.ParametricIntegration` |
+| `Physlib/QFT/Euclidean/GlimmJaffe/Axioms.lean` | `Mathlib.Analysis.Normed.Module.WeakDual` |
+| `Physlib/QFT/Euclidean/GlimmJaffe/FieldConfiguration.lean` | `Mathlib.Analysis.Normed.Lp.MeasurableSpace` |
+| `Physlib/Relativity/LorentzAlgebra/Basis.lean` | `Mathlib.LinearAlgebra.Dimension.Finrank` |
+| `Physlib/SpaceAndTime/Space/Derivatives/Curl.lean` | `Mathlib.Analysis.Calculus.ParametricIntervalIntegral`, `Mathlib.Tactic.Cases` |
+| `Physlib/SpaceAndTime/SpaceTime/TimeSlice.lean` | `Mathlib.Topology.Algebra.Module.Equiv.Basic` |
+| `Physlib/SpaceAndTime/TimeAndSpace/ConstantTimeDist.lean` | `Mathlib.Analysis.Calculus.ContDiff.FiniteDimension` |
+| `Physlib/SpaceAndTime/TimeAndSpace/TestFunctions/Schwartz.lean` | `Mathlib.Analysis.Calculus.BumpFunction.InnerProduct` |

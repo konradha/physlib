@@ -1,0 +1,18 @@
+✔ [5706/5707] Built Physlib.StatisticalMechanics.CanonicalEnsemble.DetailedBalance (3.9s)
+Build completed successfully (5707 jobs).
+@CanonicalEnsemble.isReversible_μProd_of_boltzmann_balance : ∀ {ι : Type} [inst : Fintype ι] [Nonempty ι]
+  [inst_2 : MeasurableSpace ι] [MeasurableSingletonClass ι] (𝓒 : CanonicalEnsemble ι) [𝓒.IsFinite]
+  (kB : BoltzmannConstant) (T : Temperature) {κ : ProbabilityTheory.Kernel ι ι},
+  (∀ (i j : ι),
+      ENNReal.ofReal (Real.exp (-↑(Temperature.β kB T) * 𝓒.energy i)) * (κ i) {j} =
+        ENNReal.ofReal (Real.exp (-↑(Temperature.β kB T) * 𝓒.energy j)) * (κ j) {i}) →
+    κ.IsReversible (CanonicalEnsemble.μProd kB 𝓒 T)
+'CanonicalEnsemble.isReversible_μProd_of_boltzmann_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@CanonicalEnsemble.invariant_μProd_of_boltzmann_balance : ∀ {ι : Type} [inst : Fintype ι] [Nonempty ι]
+  [inst_2 : MeasurableSpace ι] [MeasurableSingletonClass ι] (𝓒 : CanonicalEnsemble ι) [𝓒.IsFinite]
+  (kB : BoltzmannConstant) (T : Temperature) {κ : ProbabilityTheory.Kernel ι ι} [ProbabilityTheory.IsMarkovKernel κ],
+  (∀ (i j : ι),
+      ENNReal.ofReal (Real.exp (-↑(Temperature.β kB T) * 𝓒.energy i)) * (κ i) {j} =
+        ENNReal.ofReal (Real.exp (-↑(Temperature.β kB T) * 𝓒.energy j)) * (κ j) {i}) →
+    κ.Invariant (CanonicalEnsemble.μProd kB 𝓒 T)
+'CanonicalEnsemble.invariant_μProd_of_boltzmann_balance' depends on axioms: [propext, Classical.choice, Quot.sound]

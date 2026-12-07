@@ -1,0 +1,31 @@
+✔ [3916/3917] Built Physlib.StatisticalMechanics.MarkovChain.Metropolis (1.4s)
+Build completed successfully (3917 jobs).
+@ProbabilityTheory.Metropolis.accepted_univ_le_one : ∀ {α : Type u_1} [Fintype α] [inst : MeasurableSpace α]
+  [MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α)
+  [ProbabilityTheory.IsMarkovKernel q] (x : α), (ProbabilityTheory.Metropolis.accepted π q x) Set.univ ≤ 1
+'ProbabilityTheory.Metropolis.accepted_univ_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.kernel_apply_of_ne : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : MeasurableSpace α]
+  [inst_2 : MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α) {x y : α},
+  x ≠ y → ((ProbabilityTheory.Metropolis.kernel π q) x) {y} = ProbabilityTheory.Metropolis.acceptance π x y * (q x) {y}
+'ProbabilityTheory.Metropolis.kernel_apply_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.kernel_apply_self : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : MeasurableSpace α]
+  [inst_2 : MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α) (x : α),
+  ((ProbabilityTheory.Metropolis.kernel π q) x) {x} =
+    ProbabilityTheory.Metropolis.acceptance π x x * (q x) {x} +
+      (1 - (ProbabilityTheory.Metropolis.accepted π q x) Set.univ)
+'ProbabilityTheory.Metropolis.kernel_apply_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.mass_mul_acceptance : ∀ {α : Type u_1} [inst : MeasurableSpace α]
+  (π : MeasureTheory.Measure α) [MeasureTheory.IsFiniteMeasure π] {x : α},
+  0 < π {x} → ∀ (y : α), π {x} * ProbabilityTheory.Metropolis.acceptance π x y = min (π {x}) (π {y})
+'ProbabilityTheory.Metropolis.mass_mul_acceptance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.isReversible : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : MeasurableSpace α]
+  [inst_2 : MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α)
+  [MeasureTheory.IsFiniteMeasure π],
+  (∀ (x : α), 0 < π {x}) →
+    (∀ (x y : α), (q x) {y} = (q y) {x}) → (ProbabilityTheory.Metropolis.kernel π q).IsReversible π
+'ProbabilityTheory.Metropolis.isReversible' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Metropolis.invariant : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : MeasurableSpace α]
+  [inst_2 : MeasurableSingletonClass α] (π : MeasureTheory.Measure α) (q : ProbabilityTheory.Kernel α α)
+  [ProbabilityTheory.IsMarkovKernel q] [MeasureTheory.IsFiniteMeasure π],
+  (∀ (x : α), 0 < π {x}) → (∀ (x y : α), (q x) {y} = (q y) {x}) → (ProbabilityTheory.Metropolis.kernel π q).Invariant π
+'ProbabilityTheory.Metropolis.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]

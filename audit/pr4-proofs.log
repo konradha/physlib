@@ -1,0 +1,16 @@
+✔ [5668/5669] Built Physlib.CondensedMatter.LatticeModels.EdwardsAnderson (1.7s)
+Build completed successfully (5669 jobs).
+@Physlib.CondensedMatter.EdwardsAnderson.energy_globalReversal : ∀ {L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool)
+  (σ : Physlib.CondensedMatter.PeriodicCubic.Site L → Bool),
+  (Physlib.CondensedMatter.EdwardsAnderson.energy J fun x => !σ x) = Physlib.CondensedMatter.EdwardsAnderson.energy J σ
+'Physlib.CondensedMatter.EdwardsAnderson.energy_globalReversal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.EdwardsAnderson.μProd_singleton : ∀ {L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool) (kB : BoltzmannConstant) (T : Temperature)
+  (σ : Physlib.CondensedMatter.PeriodicCubic.Site L → Bool),
+  (CanonicalEnsemble.μProd kB (Physlib.CondensedMatter.EdwardsAnderson.ensemble J) T).real {σ} =
+    Real.exp (-↑(Temperature.β kB T) * ↑(Physlib.CondensedMatter.EdwardsAnderson.energy J σ)) /
+      ∑ τ, Real.exp (-↑(Temperature.β kB T) * ↑(Physlib.CondensedMatter.EdwardsAnderson.energy J τ))
+'Physlib.CondensedMatter.EdwardsAnderson.μProd_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]

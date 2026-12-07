@@ -1,0 +1,5 @@
+3a4bd8f114f6565ae0124c8ec3ca40b796830cfe03decbaf7976ae73a11aba1c  ea_device_core.hpp
+451ca47251515a8c5c5b691de273350367deb140b3345a456fc6dfa72aefb4ad  ea_device_kernels.hpp
+ff4772c975f481fe1bc146084721f725676e57f21395a6024cfc0a930caefb51  ea_device_storage.hpp
+7dc2478f534d11a92b3755fd5aabae565d1c1ffc80703b62afef3b684ac8133e  vectors.tsv
+EA energy agrees in all 262 cases (128 random + 3 seam probes per side).

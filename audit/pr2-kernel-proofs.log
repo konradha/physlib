@@ -1,0 +1,12 @@
+Build completed successfully (3915 jobs).
+@ProbabilityTheory.Kernel.isReversible_iff_singleton : ∀ {α : Type u_1} [inst : MeasurableSpace α]
+  {κ : ProbabilityTheory.Kernel α α} {μ : MeasureTheory.Measure α} [Fintype α] [MeasurableSingletonClass α],
+  κ.IsReversible μ ↔ ∀ (x y : α), μ {x} * (κ x) {y} = μ {y} * (κ y) {x}
+'ProbabilityTheory.Kernel.isReversible_iff_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.Kernel.invariant_of_finite_mixture : ∀ {α : Type u_1} [inst : MeasurableSpace α]
+  {κ : ProbabilityTheory.Kernel α α} {μ : MeasureTheory.Measure α} {ι : Type u_2} [inst_1 : Fintype ι]
+  (p : ι → ENNReal),
+  ∑ i, p i = 1 →
+    ∀ (η : ι → ProbabilityTheory.Kernel α α),
+      (∀ (i : ι), (η i).Invariant μ) → (∀ (x : α), κ x = ∑ i, p i • (η i) x) → κ.Invariant μ
+'ProbabilityTheory.Kernel.invariant_of_finite_mixture' depends on axioms: [propext, Classical.choice, Quot.sound]

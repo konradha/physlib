@@ -1,0 +1,5 @@
+Results been linted with the following linters:
+#[checkType, defsWithUnderscore, deprecatedNoSince, docBlame, impossibleInstance, nonClassInstance, simpComm, simpNF, structureInType, subsetDotNotationLinter, synTaut, tacticAlt, tacticDocs, unusedArguments, unusedHavesSuffices]
+Starting parallel running on linters on all declarations. Results if any are
+      shown below.
+-- Linting passed for PhyslibAlpha.

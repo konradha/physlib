@@ -1,0 +1,15 @@
+Build completed successfully (2355 jobs).
+@Physlib.CondensedMatter.PeriodicCubic.negStep_posStep : ∀ {L : ℕ} (x : Physlib.CondensedMatter.PeriodicCubic.Site L)
+  (d : Fin 3), Physlib.CondensedMatter.PeriodicCubic.negStep (Physlib.CondensedMatter.PeriodicCubic.posStep x d) d = x
+'Physlib.CondensedMatter.PeriodicCubic.negStep_posStep' depends on axioms: [propext, Quot.sound]
+@Physlib.CondensedMatter.PeriodicCubic.posStep_negStep : ∀ {L : ℕ} (x : Physlib.CondensedMatter.PeriodicCubic.Site L)
+  (d : Fin 3), Physlib.CondensedMatter.PeriodicCubic.posStep (Physlib.CondensedMatter.PeriodicCubic.negStep x d) d = x
+'Physlib.CondensedMatter.PeriodicCubic.posStep_negStep' depends on axioms: [propext, Quot.sound]
+Physlib.CondensedMatter.PeriodicCubic.card_bondIndex : ∀ (L : ℕ) [inst : NeZero L],
+  Fintype.card (Physlib.CondensedMatter.PeriodicCubic.Site L × Fin 3) = L ^ 3 * 3
+'Physlib.CondensedMatter.PeriodicCubic.card_bondIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Physlib.CondensedMatter.PeriodicCubic.signedStep_injective : ∀ {L : ℕ},
+  3 ≤ L →
+    ∀ (x : Physlib.CondensedMatter.PeriodicCubic.Site L),
+      Function.Injective (Physlib.CondensedMatter.PeriodicCubic.signedStep x)
+'Physlib.CondensedMatter.PeriodicCubic.signedStep_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
