@@ -79,6 +79,11 @@ public import Physlib.CondensedMatter.Crystal.Symmetry.Basic
 public import Physlib.CondensedMatter.Crystal.Symmetry.Decomposition
 public import Physlib.CondensedMatter.Crystal.Symmetry.Species
 public import Physlib.CondensedMatter.LatticeModels.Basic
+public import Physlib.CondensedMatter.LatticeModels.BiroliMezard
+public import Physlib.CondensedMatter.LatticeModels.BiroliMezardLegality
+public import Physlib.CondensedMatter.LatticeModels.BiroliMezardMoves
+public import Physlib.CondensedMatter.LatticeModels.BiroliMezardTaggedMoves
+public import Physlib.CondensedMatter.LatticeModels.BiroliMezardTags
 public import Physlib.CondensedMatter.LatticeModels.EdwardsAnderson
 public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonFlip
 public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonSweep
@@ -87,6 +92,7 @@ public import Physlib.CondensedMatter.LatticeModels.NishikawaHukushima
 public import Physlib.CondensedMatter.LatticeModels.NishikawaHukushimaCache
 public import Physlib.CondensedMatter.LatticeModels.NishikawaHukushimaMoves
 public import Physlib.CondensedMatter.LatticeModels.NishikawaHukushimaNearPair
+public import Physlib.CondensedMatter.LatticeModels.ParticleLabels
 public import Physlib.CondensedMatter.LatticeModels.PeriodicCubic
 public import Physlib.CondensedMatter.LatticeModels.PeriodicCubicShell
 public import Physlib.CondensedMatter.ManyBody.Basic
