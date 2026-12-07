@@ -1,0 +1,5 @@
+✔ [9433/9783] Built Physlib.CondensedMatter.LatticeModels.NishikawaHukushimaInPlace (1.5s)
+✔ [9857/10110] Built Physlib.CondensedMatter.LatticeModels.BiroliMezardTaggedMoves (1.7s)
+✔ [10727/10731] Built Physlib.CondensedMatter.LatticeModels.NishikawaHukushimaTrace (1.3s)
+✔ [10729/10731] Built Physlib (2.2s)
+Build completed successfully (10731 jobs).

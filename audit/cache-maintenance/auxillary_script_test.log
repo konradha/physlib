@@ -1,0 +1,11 @@
+[36m(1/5) lake exe make_tag[0m
+[32mPassed.[0m
+[36m(2/5) lake exe TODO_to_yml mkFile[0m
+[32mPassed.[0m
+[36m(3/5) lake exe stats mkHTML[0m
+[32mPassed.[0m
+[36m(4/5) lake exe informal mkFile mkDot mkHTML[0m
+[32mPassed.[0m
+[36m(5/5) lake exe api_map_index mkFile[0m
+[32mPassed.[0m
+[32mAll auxiliary scripts passed.[0m
