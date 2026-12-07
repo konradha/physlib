@@ -79,6 +79,9 @@ public import Physlib.CondensedMatter.Crystal.Symmetry.Basic
 public import Physlib.CondensedMatter.Crystal.Symmetry.Decomposition
 public import Physlib.CondensedMatter.Crystal.Symmetry.Species
 public import Physlib.CondensedMatter.LatticeModels.Basic
+public import Physlib.CondensedMatter.LatticeModels.EdwardsAnderson
+public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonFlip
+public import Physlib.CondensedMatter.LatticeModels.EdwardsAndersonSweep
 public import Physlib.CondensedMatter.LatticeModels.FixedInventory
 public import Physlib.CondensedMatter.LatticeModels.PeriodicCubic
 public import Physlib.CondensedMatter.LatticeModels.PeriodicCubicShell
@@ -719,6 +722,7 @@ public import Physlib.StatisticalMechanics.CanonicalEnsemble.Lemmas
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.TwoState
 public import Physlib.StatisticalMechanics.MarkovChain.ConditionalProposal
 public import Physlib.StatisticalMechanics.MarkovChain.Metropolis
+public import Physlib.StatisticalMechanics.MarkovChain.ReplicaExchange
 public import Physlib.StatisticalMechanics.MarkovChain.UniformProposal
 public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.Basic
 public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.IdealGas
