@@ -739,6 +739,7 @@ public import Physlib.StatisticalMechanics.CanonicalEnsemble.Finite
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Lemmas
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.TwoState
 public import Physlib.StatisticalMechanics.MarkovChain.ConditionalProposal
+public import Physlib.StatisticalMechanics.MarkovChain.FirstEligible
 public import Physlib.StatisticalMechanics.MarkovChain.Metropolis
 public import Physlib.StatisticalMechanics.MarkovChain.ReplicaExchange
 public import Physlib.StatisticalMechanics.MarkovChain.UniformProposal

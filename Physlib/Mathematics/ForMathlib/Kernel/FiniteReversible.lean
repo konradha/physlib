@@ -30,6 +30,7 @@ choice probabilities do not depend on the current state, a common invariant meas
 
 - A. Singleton detailed balance
 - B. State-independent mixtures
+- C. Repeated attempts
 
 ## iv. References
 
@@ -88,5 +89,13 @@ lemma invariant_of_finite_mixture {ι : Type*} [Fintype ι] (p : ι → ℝ≥0�
       rw [lintegral_finsetSum _ (fun i _ ↦ ((η i).measurable_coe hs).const_mul _)]
       simp_rw [hmass]
       rw [← Finset.sum_mul, hp, one_mul]
+
+/-! ## C. Repeated attempts -/
+
+/-- Invariance survives a fixed number of attempts, including zero (Levin et al., §1.5). -/
+lemma Invariant.pow (h : κ.Invariant μ) (k : ℕ) : (κ ^ k).Invariant μ := by
+  induction k with
+  | zero => rw [pow_zero]; exact Measure.id_comp
+  | succ k ih => rw [pow_succ]; exact ih.comp h
 
 end ProbabilityTheory.Kernel

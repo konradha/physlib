@@ -115,21 +115,15 @@ lemma local_invariant : (localAttempt L n kB T).Invariant ((ensemble L n).μProd
 lemma nonlocal_invariant : (nonlocalAttempt L n kB T).Invariant ((ensemble L n).μProd kB T) :=
   UniformProposal.invariant_canonical _ _ _ _ nonlocalMove_involutive
 
-private lemma invariant_pow {S : Type*} [MeasurableSpace S] {κ : Kernel S S} {μ : Measure S}
-    (h : κ.Invariant μ) (k : ℕ) : (κ ^ k).Invariant μ := by
-  induction k with
-  | zero => rw [pow_zero]; change Kernel.id ∘ₘ μ = μ; simp
-  | succ k ih => rw [pow_succ]; exact ih.comp h
-
 /-- One local sweep counts one raw attempt per site on average; sites are drawn with replacement. -/
 lemma local_sweep_invariant :
     (localAttempt L n kB T ^ (L ^ 3)).Invariant ((ensemble L n).μProd kB T) :=
-  invariant_pow (local_invariant L n kB T) _
+  (local_invariant L n kB T).pow _
 
 /-- One nonlocal sweep consists of `L³` raw ordered-pair attempts. -/
 lemma nonlocal_sweep_invariant :
     (nonlocalAttempt L n kB T ^ (L ^ 3)).Invariant ((ensemble L n).μProd kB T) :=
-  invariant_pow (nonlocal_invariant L n kB T) _
+  (nonlocal_invariant L n kB T).pow _
 
 /-- In `both` mode the designated raw clock takes `L³` attempts of each kind, not `L³`
 successful swaps (`common/sweeps_cpu.hpp:145–166`). -/
