@@ -51,6 +51,7 @@ open scoped ENNReal
 
 /-- The unlike-pair and occupied-source modes of the alternate `bm.hpp`, lines 28–48. -/
 inductive Mode | nonlocal | hop
+  deriving DecidableEq
 
 /-- Raw choices in `bm.hpp`, lines 28–33: an ordered site pair or a site and signed direction. -/
 abbrev Mode.Index (L : ℕ) : Mode → Type

@@ -73,7 +73,7 @@ def cachedAllowed (mode : Mode) (σ : Site L → Fin 4) (m : Site L → ℕ) (a 
 
 /-! ## B. Effect on neighbor counts -/
 
-private lemma adjacent_comm (a b : Site L) : adjacent a b = adjacent b a := by
+lemma adjacent_comm (a b : Site L) : adjacent a b = adjacent b a := by
   unfold adjacent
   congr 1
   apply propext
@@ -92,7 +92,7 @@ private lemma adjacent_no_triangle (hL : 4 ≤ L) {a b : Site L} (hab : adjacent
   simp only [adjacent, decide_eq_false_iff_not, not_exists]
   exact fun f h ↦ signedStep_signedStep_ne hL a e f d h.symm
 
-private lemma sum_hit (hL : 3 ≤ L) (x z : Site L) :
+lemma sum_hit (hL : 3 ≤ L) (x z : Site L) :
     (∑ d : Fin 3 × Bool, if signedStep x d = z then 1 else 0) =
       (if adjacent x z then 1 else 0 : ℕ) := by
   by_cases hz : ∃ d, signedStep x d = z
@@ -100,7 +100,9 @@ private lemma sum_hit (hL : 3 ≤ L) (x z : Site L) :
     simp [adjacent_step, (signedStep_injective hL x).eq_iff]
   · simp [adjacent, fun d ↦ not_exists.mp hz d]
 
-private lemma counts_hop (hL : 3 ≤ L) {σ : Site L → Fin 4} {a b : Site L} (ha : σ a ≠ 0)
+/-- Moving an occupied site to a vacancy transfers one count between their shells, including
+the case where both shells reach the same site (`native/common/bm.hpp`, §`apply`). -/
+lemma counts_hop (hL : 3 ≤ L) {σ : Site L → Fin 4} {a b : Site L} (ha : σ a ≠ 0)
     (hb : σ b = 0) (x : Site L) :
     occupiedNeighbors (σ ∘ Equiv.swap a b) x + (if adjacent x a then 1 else 0) =
       occupiedNeighbors σ x + (if adjacent x b then 1 else 0) := by
@@ -116,7 +118,8 @@ private lemma counts_hop (hL : 3 ≤ L) {σ : Site L → Fin 4} {a b : Site L} (
   simp only [occupiedNeighbors, Function.comp_apply, ← sum_hit hL, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun d _ ↦ balance _
 
-private lemma counts_exchange {σ : Site L → Fin 4} {a b : Site L} (ha : σ a ≠ 0) (hb : σ b ≠ 0)
+/-- Exchanging two occupied sites does not affect the occupation field (Darst et al., §II). -/
+lemma counts_exchange {σ : Site L → Fin 4} {a b : Site L} (ha : σ a ≠ 0) (hb : σ b ≠ 0)
     (x : Site L) : occupiedNeighbors (σ ∘ Equiv.swap a b) x = occupiedNeighbors σ x := by
   apply Finset.sum_congr rfl
   intro d _
