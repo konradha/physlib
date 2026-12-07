@@ -1,0 +1,22 @@
+@Physlib.CondensedMatter.EdwardsAnderson.slotSweeps_invariant : ∀ {K L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool) (kB : BoltzmannConstant) (T : Fin K → Temperature)
+  (hL : 2 ∣ L),
+  (Physlib.CondensedMatter.EdwardsAnderson.slotSweeps J kB T hL).Invariant
+    (CanonicalEnsemble.ReplicaExchange.ladderTarget (Physlib.CondensedMatter.EdwardsAnderson.ensemble J) kB T)
+'Physlib.CondensedMatter.EdwardsAnderson.slotSweeps_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.EdwardsAnderson.ladderSweep_invariant : ∀ {K L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool) (kB : BoltzmannConstant) (T : Fin K → Temperature)
+  (hL : 2 ∣ L) (sweep : ℕ),
+  (Physlib.CondensedMatter.EdwardsAnderson.ladderSweep J kB T hL sweep).Invariant
+    (CanonicalEnsemble.ReplicaExchange.ladderTarget (Physlib.CondensedMatter.EdwardsAnderson.ensemble J) kB T)
+'Physlib.CondensedMatter.EdwardsAnderson.ladderSweep_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.EdwardsAnderson.ladderRun_invariant : ∀ {K L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool) (kB : BoltzmannConstant) (T : Fin K → Temperature)
+  (hL : 2 ∣ L) (start count : ℕ),
+  (Physlib.CondensedMatter.EdwardsAnderson.ladderRun J kB T hL start count).Invariant
+    (CanonicalEnsemble.ReplicaExchange.ladderTarget (Physlib.CondensedMatter.EdwardsAnderson.ensemble J) kB T)
+'Physlib.CondensedMatter.EdwardsAnderson.ladderRun_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]

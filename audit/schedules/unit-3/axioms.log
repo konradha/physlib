@@ -1,0 +1,32 @@
+@Physlib.CondensedMatter.EdwardsAnderson.exchangePairs_upper_iff : ∀ {K sweep : ℕ} (t : Fin K),
+  (∃ a, (a, t) ∈ Physlib.CondensedMatter.EdwardsAnderson.exchangePairs K sweep) ↔ 0 < ↑t ∧ ↑t - 1 &&& 1 = sweep &&& 1
+'Physlib.CondensedMatter.EdwardsAnderson.exchangePairs_upper_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Physlib.CondensedMatter.EdwardsAnderson.exchangePairs_separated : ∀ (K sweep : ℕ),
+  List.Pairwise (fun e f => e.2 < f.1) (Physlib.CondensedMatter.EdwardsAnderson.exchangePairs K sweep)
+'Physlib.CondensedMatter.EdwardsAnderson.exchangePairs_separated' depends on axioms: [propext, Quot.sound]
+@Physlib.CondensedMatter.EdwardsAnderson.exchangePrefix_inputs : ∀ {K sweep : ℕ} {S : Type u_1}
+  (test : Fin K × Fin K → S → S → Bool) (x : Fin K → S) {pre post : List (Fin K × Fin K)} {a b : Fin K},
+  Physlib.CondensedMatter.EdwardsAnderson.exchangePairs K sweep = pre ++ (a, b) :: post →
+    have y := List.foldl (Physlib.CondensedMatter.EdwardsAnderson.applyExchangeTest test) x pre;
+    y a = x a ∧ y b = x b
+'Physlib.CondensedMatter.EdwardsAnderson.exchangePrefix_inputs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.EdwardsAnderson.exchangePhase_invariant : ∀ {K L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool) (kB : BoltzmannConstant) (T : Fin K → Temperature)
+  (sweep : ℕ),
+  (Physlib.CondensedMatter.EdwardsAnderson.exchangePhase J kB T sweep).Invariant
+    (CanonicalEnsemble.ReplicaExchange.ladderTarget (Physlib.CondensedMatter.EdwardsAnderson.ensemble J) kB T)
+'Physlib.CondensedMatter.EdwardsAnderson.exchangePhase_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.EdwardsAnderson.exchangeRun_invariant : ∀ {K L : ℕ} [inst : NeZero L]
+  (J : Physlib.CondensedMatter.PeriodicCubic.Site L → Fin 3 → Bool) (kB : BoltzmannConstant) (T : Fin K → Temperature)
+  (start n : ℕ),
+  (Physlib.CondensedMatter.EdwardsAnderson.exchangeRun J kB T start n).Invariant
+    (CanonicalEnsemble.ReplicaExchange.ladderTarget (Physlib.CondensedMatter.EdwardsAnderson.ensemble J) kB T)
+'Physlib.CondensedMatter.EdwardsAnderson.exchangeRun_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

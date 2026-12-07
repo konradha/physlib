@@ -1,0 +1,67 @@
+@Physlib.CondensedMatter.BiroliMezard.sweepKernel_invariant : ∀ {L : ℕ} [inst : NeZero L] {n : Fin 4 → ℕ}
+  (m : Physlib.CondensedMatter.BiroliMezard.Mode) [NeZero (Physlib.CondensedMatter.BiroliMezard.choices L n m)]
+  (sweeps : ℕ) (kB : BoltzmannConstant) (T : Temperature),
+  (Physlib.CondensedMatter.BiroliMezard.sweepKernel m sweeps).Invariant
+    (CanonicalEnsemble.μProd kB (Physlib.CondensedMatter.BiroliMezard.ensemble L n) T)
+'Physlib.CondensedMatter.BiroliMezard.sweepKernel_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Physlib.CondensedMatter.BiroliMezard.taggedSweepKernel_invariant : ∀ {L : ℕ} [inst : NeZero L] {n : Fin 4 → ℕ}
+  (m : Physlib.CondensedMatter.BiroliMezard.Mode) [NeZero (Physlib.CondensedMatter.BiroliMezard.choices L n m)]
+  (sweeps : ℕ) (kB : BoltzmannConstant) (T : Temperature),
+  (Physlib.CondensedMatter.BiroliMezard.taggedSweepKernel m sweeps).Invariant
+    (CanonicalEnsemble.μProd kB (Physlib.CondensedMatter.BiroliMezard.taggedEnsemble L n) T)
+'Physlib.CondensedMatter.BiroliMezard.taggedSweepKernel_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.BiroliMezard.map_taggedSweepKernel : ∀ {L : ℕ} [inst : NeZero L] {n : Fin 4 → ℕ}
+  (m : Physlib.CondensedMatter.BiroliMezard.Mode) (sweeps : ℕ)
+  (σ : Physlib.CondensedMatter.BiroliMezard.TaggedState L n),
+  MeasureTheory.Measure.map (fun τ => τ.fst) ((Physlib.CondensedMatter.BiroliMezard.taggedSweepKernel m sweeps) σ) =
+    (Physlib.CondensedMatter.BiroliMezard.sweepKernel m sweeps) σ.fst
+'Physlib.CondensedMatter.BiroliMezard.map_taggedSweepKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Physlib.CondensedMatter.BiroliMezard.Cache.consumeBudget_spec : ∀ {L : ℕ}
+  (p : Physlib.CondensedMatter.BiroliMezard.Cache.Packed L) (k : ℕ)
+  (rs : List (Physlib.CondensedMatter.BiroliMezard.Cache.Raw L))
+  (p' : Physlib.CondensedMatter.BiroliMezard.Cache.Packed L)
+  (rest : List (Physlib.CondensedMatter.BiroliMezard.Cache.Raw L)),
+  Physlib.CondensedMatter.BiroliMezard.Cache.consumeBudget p k rs = some (p', rest) →
+    ∃ used,
+      rs = used ++ rest ∧
+        Physlib.CondensedMatter.BiroliMezard.Cache.eligibleCount p used = k ∧
+          List.foldl Physlib.CondensedMatter.BiroliMezard.Cache.packedAttempt p used = p'
+'Physlib.CondensedMatter.BiroliMezard.Cache.consumeBudget_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.BiroliMezard.Cache.consumeBudget_eq_none_iff : ∀ {L : ℕ}
+  (p : Physlib.CondensedMatter.BiroliMezard.Cache.Packed L) (k : ℕ)
+  (rs : List (Physlib.CondensedMatter.BiroliMezard.Cache.Raw L)),
+  Physlib.CondensedMatter.BiroliMezard.Cache.consumeBudget p k rs = none ↔
+    Physlib.CondensedMatter.BiroliMezard.Cache.eligibleCount p rs < k
+'Physlib.CondensedMatter.BiroliMezard.Cache.consumeBudget_eq_none_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Physlib.CondensedMatter.BiroliMezard.Cache.consume_t154_spec : ∀ {L : ℕ} [inst : NeZero L],
+  4 ≤ L →
+    ∀ (q sweeps : ℕ) (s : Physlib.CondensedMatter.BiroliMezard.Cache.LegalTags L q)
+      (sites : List (Physlib.CondensedMatter.PeriodicCubic.Site L)),
+      sites.Nodup →
+        (∀ (x : Physlib.CondensedMatter.PeriodicCubic.Site L), x ∈ sites) →
+          ∀ (rs rest : List (Physlib.CondensedMatter.BiroliMezard.Cache.Raw L))
+            (p' : Physlib.CondensedMatter.BiroliMezard.Cache.Packed L),
+            Physlib.CondensedMatter.BiroliMezard.Cache.consumeBudget
+                  (Physlib.CondensedMatter.BiroliMezard.Cache.unpack q (↑s) sites)
+                  (sweeps *
+                    Physlib.CondensedMatter.BiroliMezard.particleCount
+                      (Physlib.CondensedMatter.BiroliMezard.t154Inventory L q))
+                  rs =
+                some (p', rest) →
+              ∃ used,
+                rs = used ++ rest ∧
+                  Physlib.CondensedMatter.BiroliMezard.Cache.eligibleCount
+                        (Physlib.CondensedMatter.BiroliMezard.Cache.unpack q (↑s) sites) used =
+                      sweeps * (10 * q) ∧
+                    p' =
+                      Physlib.CondensedMatter.BiroliMezard.Cache.rebuild q
+                        ↑(List.foldl Physlib.CondensedMatter.BiroliMezard.Cache.referenceAttempt s used)
+'Physlib.CondensedMatter.BiroliMezard.Cache.consume_t154_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

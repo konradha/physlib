@@ -1,0 +1,15 @@
+@ProbabilityTheory.Kernel.Invariant.pow : ∀ {α : Type u_1} [inst : MeasurableSpace α] {κ : ProbabilityTheory.Kernel α α}
+  {μ : MeasureTheory.Measure α}, κ.Invariant μ → ∀ (k : ℕ), (κ ^ k).Invariant μ
+'ProbabilityTheory.Kernel.Invariant.pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProbabilityTheory.ConditionalProposal.kernel_singleton_eq_firstHits : ∀ {I : Type u_1} {S : Type u_2} [Fintype I]
+  [inst : MeasurableSpace I] [MeasurableSingletonClass I] [inst_2 : Fintype S] [inst_3 : MeasurableSpace S]
+  [inst_4 : MeasurableSingletonClass S] [inst_5 : DecidableEq S] (pool : S → Finset I) (step : S → I → S) (x y : S),
+  (pool x).Nonempty →
+    have μ := ProbabilityTheory.uniformOn Set.univ;
+    ((ProbabilityTheory.ConditionalProposal.kernel pool step) x) {y} =
+      ∑' (k : ℕ),
+        ((MeasureTheory.Measure.pi fun x => μ).prod μ)
+          ((Set.univ.pi fun x_1 => (↑(pool x))ᶜ) ×ˢ ↑({x_1 ∈ pool x | step x x_1 = y}))
+'ProbabilityTheory.ConditionalProposal.kernel_singleton_eq_firstHits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
