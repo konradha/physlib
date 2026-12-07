@@ -74,13 +74,14 @@ variable {L : ℕ}
 /-- One write to the current byte row, consulting only the low type bits of neighbors
 (`common/lattice.hpp:125–129`). -/
 def seedByteWrite (bytes : Site L → BitVec 8) (x : Site L) : Site L → BitVec 8 :=
-  Function.update bytes x (seedPack (bytes x) fun v => decide ((bytes (signedStep x v)).toNat % 4 ≠ 0))
+  Function.update bytes x (seedPack (bytes x) fun v =>
+    decide ((bytes (signedStep x v)).toNat % 4 ≠ 0))
 
 lemma seedByteWrite_type (bytes : Site L → BitVec 8) (x y : Site L) :
     (seedByteWrite bytes x y).toNat % 4 = (bytes y).toNat % 4 := by
   by_cases h : y = x <;> simp [seedByteWrite, h, seedPack_type]
 
-/-- The mask pass over an ordered sequence, not a simultaneous map (`common/lattice.hpp:125–129`). -/
+/-- Fill the masks in order, reading the current bytes (`common/lattice.hpp:125–129`). -/
 def seedBytePass (bytes : Site L → BitVec 8) (order : List (Site L)) : Site L → BitVec 8 :=
   order.foldl seedByteWrite bytes
 
