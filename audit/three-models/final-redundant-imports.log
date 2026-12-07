@@ -1,0 +1,53 @@
+
+
+[31mError: Transitive imports in Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean (please remove them):[0m
+  public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+
+
+[31mError: Transitive imports in Physlib/ClassicalMechanics/HarmonicOscillator/Geometric/PotentialEnergy.lean (please remove them):[0m
+  import Physlib.SpaceAndTime.Space.Module
+
+
+[31mError: Transitive imports in Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/KineticEnergy.lean (please remove them):[0m
+  import Mathlib.Tactic.Ring
+
+
+[31mError: Transitive imports in Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/MomentOfInertia.lean (please remove them):[0m
+  import Mathlib.Tactic.Ring
+
+
+[31mError: Transitive imports in Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Virial.lean (please remove them):[0m
+  import Mathlib.Tactic.Ring
+
+
+[31mError: Transitive imports in Physlib/Electromagnetism/Kinematics/EMPotential.lean (please remove them):[0m
+  public import Physlib.Mathematics.Calculus.ParametricIntegration
+
+
+[31mError: Transitive imports in Physlib/QFT/Euclidean/GlimmJaffe/Axioms.lean (please remove them):[0m
+  public import Mathlib.Analysis.Normed.Module.WeakDual
+
+
+[31mError: Transitive imports in Physlib/QFT/Euclidean/GlimmJaffe/FieldConfiguration.lean (please remove them):[0m
+  public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+
+
+[31mError: Transitive imports in Physlib/Relativity/LorentzAlgebra/Basis.lean (please remove them):[0m
+  public import Mathlib.LinearAlgebra.Dimension.Finrank
+
+
+[31mError: Transitive imports in Physlib/SpaceAndTime/Space/Derivatives/Curl.lean (please remove them):[0m
+  public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+  public import Mathlib.Tactic.Cases
+
+
+[31mError: Transitive imports in Physlib/SpaceAndTime/SpaceTime/TimeSlice.lean (please remove them):[0m
+  public import Mathlib.Topology.Algebra.Module.Equiv.Basic
+
+
+[31mError: Transitive imports in Physlib/SpaceAndTime/TimeAndSpace/ConstantTimeDist.lean (please remove them):[0m
+  public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+
+
+[31mError: Transitive imports in Physlib/SpaceAndTime/TimeAndSpace/TestFunctions/Schwartz.lean (please remove them):[0m
+  public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct

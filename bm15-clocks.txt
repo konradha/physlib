@@ -1,0 +1,4 @@
+L=15 mode=0 id=4026806273 raw=2144 eligible=1010 accepted=561
+L=15 mode=0 id=37 raw=2093 eligible=1010 accepted=553
+L=15 mode=1 id=4026806273 raw=3343 eligible=1010 accepted=388
+L=15 mode=1 id=37 raw=3434 eligible=1010 accepted=406
