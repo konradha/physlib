@@ -1,0 +1,21 @@
+ea_device_core.hpp: OK
+ea_device_kernels.hpp: OK
+ea_device_storage.hpp: OK
+bm.h: OK
+common/bm.hpp: OK
+common/cubic.hpp: OK
+common/ea_updates.hpp: OK
+cpu/bm.cpp: OK
+tests/bm_exact.cpp: OK
+In file included from /home/fritz/code/physlib-glass-evidence/bm15_vectors.cpp:5:
+/home/fritz/code/physlib-glass-evidence/../lattice-exploration/native/tests/bm_exact.cpp:26:43: warning: ignoring attributes on template argument ‘int (*)(void*) noexcept’ [-Wignored-attributes]
+   26 |   std::unique_ptr<void, decltype(&dlclose)> so;
+      |                                           ^
+L=15 mode=0 id=4026806273 raw=2144 eligible=1010 accepted=561
+L=15 mode=0 id=37 raw=2093 eligible=1010 accepted=553
+L=15 mode=1 id=4026806273 raw=3343 eligible=1010 accepted=388
+L=15 mode=1 id=37 raw=3434 eligible=1010 accepted=406
+EA: 510 CPU phases, K=2..256, 32640 attempted pairs per family/lane; every counter delta agrees.
+BM: all four native one-sweep checks match the Lean t154 budget (1010); raw and accepted counts differ from that budget.
+BM stopped mode=0: 1469 raw, 10 eligible, 10 accepted; all 3375 final tags and the exact unread boundary agree.
+BM stopped mode=1: 4185 raw, 10 eligible, 6 accepted; all 3375 final tags and the exact unread boundary agree.

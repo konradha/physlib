@@ -1,0 +1,31 @@
+common/lattice.hpp: OK
+common/efma.hpp: OK
+common/sweeps_cpu.hpp: OK
+cpu/fast.hpp: OK
+bm.h: OK
+common/bm.hpp: OK
+common/cubic.hpp: OK
+common/ea_updates.hpp: OK
+cpu/bm.cpp: OK
+tests/bm_exact.cpp: OK
+c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Python 3.12.3
+In file included from /home/fritz/code/physlib-glass-evidence/bm15_vectors.cpp:5:
+/home/fritz/code/physlib-glass-evidence/../lattice-exploration/native/tests/bm_exact.cpp:26:43: warning: ignoring attributes on template argument ‘int (*)(void*) noexcept’ [-Wignored-attributes]
+   26 |   std::unique_ptr<void, decltype(&dlclose)> so;
+      |                                           ^
+003d5842ebe6f69ce38465c6e4cc679ff777df1ffe35dec590ca017f3c0c298b  nh-cpu.tsv
+e49b01d9e5cd209e7188daf2dd4fb4f968a72ab85b39024af1cd166ff2fcd33f  bm15-alt-cpu.tsv
+a45d8b74dd44c5e2a589d8e89d9d23cd53a7dbe529972a9cfe152a37e7acce3b  bm15-clocks.txt
+1ad7889c979eb6930e5e6b00e7663de48be0c98734580ae174e5bdab2149dea9  bm-small-reference.tsv
+nh-cpu.tsv: OK
+bm15-alt-cpu.tsv: OK
+bm15-clocks.txt: OK
+bm-small-reference.tsv: OK
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+NH: 135 pre/post energies and affected deltas per side. L=4: 128 randomized unlike swaps + 7 probes agree with CPU and Lean caches. L=3 triangle: full 8→8, affected Δ=0, both caches Δ=+2.
+BM: 128 alternate CPU fixtures at L=15; independently, 128 mathematical fixtures per side at L=3,4. Tag projection, packing violations and redraw/reject/accept verdicts agree.

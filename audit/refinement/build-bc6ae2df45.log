@@ -1,0 +1,8 @@
+✔ [10725/10739] Built Physlib.CondensedMatter.LatticeModels.BiroliMezardMoves (2.1s)
+✔ [10727/10739] Built Physlib.CondensedMatter.LatticeModels.BiroliMezardTaggedMoves (1.9s)
+✔ [10729/10739] Built Physlib.CondensedMatter.LatticeModels.BiroliMezardLegality (1.0s)
+✔ [10731/10739] Built Physlib.CondensedMatter.LatticeModels.BiroliMezardCache (3.3s)
+✔ [10733/10739] Built Physlib.CondensedMatter.LatticeModels.BiroliMezardTrace (1.6s)
+✔ [10735/10739] Built Physlib.CondensedMatter.LatticeModels.BiroliMezardClock (1.8s)
+✔ [10737/10739] Built Physlib (2.1s)
+Build completed successfully (10739 jobs).

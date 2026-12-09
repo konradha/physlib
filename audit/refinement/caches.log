@@ -1,0 +1,90 @@
+common/lattice.hpp: OK
+common/efma.hpp: OK
+common/sweeps_cpu.hpp: OK
+cpu/fast.hpp: OK
+bm.h: OK
+common/bm.hpp: OK
+common/cubic.hpp: OK
+common/ea_updates.hpp: OK
+cpu/bm.cpp: OK
+tests/bm_exact.cpp: OK
+c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+bdf99d349195fde3a9350fb0856de0ac88a13dbde354f5c01e198eb510d76b59  cache-bm15.tsv
+9cd80f23436369bb03e573b58ac664dff784838357538cfd595fc5acfb0088d6  cache-nh.tsv
+cache-bm15.tsv: OK
+cache-nh.tsv: OK
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+BM L=15 step=0 initial: 3375/3375 bytes and 3375/3375 tags, accepted=0
+BM L=15 step=1 redraw-vacancies: 3375/3375 bytes and 3375/3375 tags, accepted=0
+BM L=15 step=2 redraw-source: 3375/3375 bytes and 3375/3375 tags, accepted=0
+BM L=15 step=3 redraw-like-tags: 3375/3375 bytes and 3375/3375 tags, accepted=0
+BM L=15 step=4 reject-local-occupied: 3375/3375 bytes and 3375/3375 tags, accepted=0
+BM L=15 step=5 reject-illegal: 3375/3375 bytes and 3375/3375 tags, accepted=0
+BM L=15 step=6 exchange: 3375/3375 bytes and 3375/3375 tags, accepted=1
+BM L=15 step=7 hop-x-seam: 3375/3375 bytes and 3375/3375 tags, accepted=2
+BM L=15 step=8 hop-common: 3375/3375 bytes and 3375/3375 tags, accepted=3
+BM L=15 step=9 reverse-oriented-far: 3375/3375 bytes and 3375/3375 tags, accepted=4
+BM L=15 step=10 hop-z-seam: 3375/3375 bytes and 3375/3375 tags, accepted=5
+BM L=15 step=11 exchange-after-hops: 3375/3375 bytes and 3375/3375 tags, accepted=6
+BM L=15 step=12 hop-y-seam: 3375/3375 bytes and 3375/3375 tags, accepted=7
+BM L=15: 12 raw candidates (7 accepts, 2 rejects, 3 redraws), 13 full-table checkpoints; 3375 raw bytes and tags/checkpoint.
+NH L=4 K=false step=0 initial: 64/64 words, E=121, accepted=0
+NH L=4 K=false step=1 invalid: 64/64 words, E=121, accepted=0
+NH L=4 K=false step=2 equal: 64/64 words, E=121, accepted=0
+NH L=4 K=false step=3 hop-seam: 64/64 words, E=103, accepted=1
+NH L=4 K=false step=4 reverse-common-hop: 64/64 words, E=107, accepted=2
+NH L=4 K=false step=5 hop-far: 64/64 words, E=99, accepted=3
+NH L=4 K=false step=6 exchange-seam: 64/64 words, E=103, accepted=4
+NH L=4 K=false step=7 exchange-common: 64/64 words, E=91, accepted=5
+NH L=4 K=false step=8 exchange-far: 64/64 words, E=99, accepted=6
+NH L=4 K=false step=9 reject-uphill-hop: 64/64 words, E=99, accepted=6
+NH L=4 K=false step=10 reject-uphill-exchange: 64/64 words, E=99, accepted=6
+NH L=4 K=false step=11 reverse-seam-hop: 64/64 words, E=87, accepted=7
+NH L=4 K=false step=12 equal-after-moves: 64/64 words, E=87, accepted=7
+NH L=4 K=false: 12 attempts (7 accepted), 13 full-table and energy checkpoints; 64 raw words/checkpoint.
+NH L=4 K=true step=0 initial: 64/64 words, E=121, accepted=0
+NH L=4 K=true step=1 invalid: 64/64 words, E=121, accepted=0
+NH L=4 K=true step=2 equal: 64/64 words, E=121, accepted=0
+NH L=4 K=true step=3 hop-seam: 64/64 words, E=103, accepted=1
+NH L=4 K=true step=4 reverse-common-hop: 64/64 words, E=107, accepted=2
+NH L=4 K=true step=5 hop-far: 64/64 words, E=99, accepted=3
+NH L=4 K=true step=6 exchange-seam: 64/64 words, E=103, accepted=4
+NH L=4 K=true step=7 exchange-common: 64/64 words, E=91, accepted=5
+NH L=4 K=true step=8 exchange-far: 64/64 words, E=99, accepted=6
+NH L=4 K=true step=9 reject-uphill-hop: 64/64 words, E=99, accepted=6
+NH L=4 K=true step=10 reject-uphill-exchange: 64/64 words, E=99, accepted=6
+NH L=4 K=true step=11 reverse-seam-hop: 64/64 words, E=87, accepted=7
+NH L=4 K=true step=12 equal-after-moves: 64/64 words, E=87, accepted=7
+NH L=4 K=true: 12 attempts (7 accepted), 13 full-table and energy checkpoints; 64 raw words/checkpoint.
+NH L=5 K=false step=0 initial: 125/125 words, E=166, accepted=0
+NH L=5 K=false step=1 invalid: 125/125 words, E=166, accepted=0
+NH L=5 K=false step=2 equal: 125/125 words, E=166, accepted=0
+NH L=5 K=false step=3 hop-seam: 125/125 words, E=162, accepted=1
+NH L=5 K=false step=4 reverse-common-hop: 125/125 words, E=158, accepted=2
+NH L=5 K=false step=5 hop-far: 125/125 words, E=146, accepted=3
+NH L=5 K=false step=6 exchange-seam: 125/125 words, E=158, accepted=4
+NH L=5 K=false step=7 exchange-common: 125/125 words, E=158, accepted=5
+NH L=5 K=false step=8 exchange-far: 125/125 words, E=166, accepted=6
+NH L=5 K=false step=9 reject-uphill-hop: 125/125 words, E=166, accepted=6
+NH L=5 K=false step=10 reject-uphill-exchange: 125/125 words, E=166, accepted=6
+NH L=5 K=false step=11 reverse-seam-hop: 125/125 words, E=158, accepted=7
+NH L=5 K=false step=12 equal-after-moves: 125/125 words, E=158, accepted=7
+NH L=5 K=false: 12 attempts (7 accepted), 13 full-table and energy checkpoints; 125 raw words/checkpoint.
+NH L=5 K=true step=0 initial: 125/125 words, E=166, accepted=0
+NH L=5 K=true step=1 invalid: 125/125 words, E=166, accepted=0
+NH L=5 K=true step=2 equal: 125/125 words, E=166, accepted=0
+NH L=5 K=true step=3 hop-seam: 125/125 words, E=162, accepted=1
+NH L=5 K=true step=4 reverse-common-hop: 125/125 words, E=158, accepted=2
+NH L=5 K=true step=5 hop-far: 125/125 words, E=146, accepted=3
+NH L=5 K=true step=6 exchange-seam: 125/125 words, E=158, accepted=4
+NH L=5 K=true step=7 exchange-common: 125/125 words, E=158, accepted=5
+NH L=5 K=true step=8 exchange-far: 125/125 words, E=166, accepted=6
+NH L=5 K=true step=9 reject-uphill-hop: 125/125 words, E=166, accepted=6
+NH L=5 K=true step=10 reject-uphill-exchange: 125/125 words, E=166, accepted=6
+NH L=5 K=true step=11 reverse-seam-hop: 125/125 words, E=158, accepted=7
+NH L=5 K=true step=12 equal-after-moves: 125/125 words, E=158, accepted=7
+NH L=5 K=true: 12 attempts (7 accepted), 13 full-table and energy checkpoints; 125 raw words/checkpoint.

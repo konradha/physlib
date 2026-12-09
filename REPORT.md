@@ -6,6 +6,32 @@ Upstream baseline: `leanprover-community/physlib@d0fd66544a9d230412656f15c2f9039
 
 **Implementation continuation (not an upstream submission).** The author lifted the Zulip pause. The three specifications below remain the contract. For BM we identify the alternate `lattice-exploration` sampler explicitly, not as the missing `solid-final` implementation. Use the fixed-inventory species state for the paper; distinguish species observations from uniquely tagged trajectories. For NH use the designated raw-attempt clock, not the unlike-conditioned clock. For EA and NH, prove exact-real acceptance only, not the false rounded-word stationarity claim. Verification must separate the paper Hamiltonian, the implemented move clock, and the domain on which a fast local calculation is correct. The implementation sequence is common finite counting and site transpositions; each model and its energy/constraints; then actual proposal, energy-difference and equilibrium results. No Phase 2, upstream PRs, or reviewer communications.
 
+### What changed after the schedule proofs
+
+The [refinement branch](https://github.com/konradha/physlib/tree/glass/refine-models) changes **where** the argument is made, not which moves the models allow. Relative to `ec5e86daf8`, the 17 changed library files add 244 lines and remove 339: **95 fewer lines**. No simulator source or input vector changed.
+
+* **NH: one formula, two sources of data.** `hopCost` takes the functions that read species, counts and potentials. The mathematical evaluator supplies counts from the configuration; the packed evaluator reads the words that the previous step actually wrote. `swapCost` orients the hop so its source is occupied, or selects the occupied–occupied exchange. A far hop never needs the common-neighbor count. Crucially, the oracle is **not** another call to `hopCost`: `wordDelta_rebuild` still equates the result to the difference of two full Hamiltonians. The two scatter loops now use the same modular-sum argument without removing the sequential writes. Net: 76 fewer NH lines.
+* **EA: a schedule is an ordered list, not a set of commuting updates.** `Kernel.sequence` runs the head first. For schedules `xs` then `ys`, `sequence_append` puts the kernel for `ys` on the **left** of composition. Markovness and invariance are proved once; EA supplies the sites, slot pairs or sweep counters in their actual order. The original recursive `exchangeRun` still computes its next phase by reflexivity. `exchangeRun_eq_sequence` identifies it with the list of consecutive counters, so it too inherits the shared proof. The 21 extra lines of generic kernel code remove 16 EA lines; the benefit here is one proof of scheduling order, not a shorter parity predicate.
+* **BM: read the verdict once.** A raw proposal has three outcomes: redraw, counted rejection, accepted swap. `applyDecision` changes tags and bytes only for the last; `consumeBudget` charges the latter two; `eligibleCount` reads the same verdict instead of evaluating legality again to advance its state. The proof that forgetting tags commutes with a whole sweep now lifts the one-step projection by induction. Net: 24 fewer BM lines.
+
+[Exact current statements and axiom output](REFINEMENT-AXIOMS.md) · [CPU energy and constraint checks](audit/refinement/model-vectors.log) · [packed-word traces](audit/refinement/caches.log) · [EA and BM clock traces](audit/refinement/schedules.log). The NH triangle at `L=3` and the distinction between ideal Metropolis probabilities and rounded machine-word cutoffs remain explicit limits, not exceptions hidden by the abstraction.
+
+The four review diffs, in order, are [EA scheduling](https://github.com/konradha/physlib/commit/bc6ae2df45), [BM decisions](https://github.com/konradha/physlib/commit/5ef1a0dc92), [NH cost](https://github.com/konradha/physlib/commit/846d1c29ba) and [NH packed updates](https://github.com/konradha/physlib/commit/419e6f6e02). The proof audit at the last tip covers **182 explicit public lemmas and 199 audited declarations in 35 modules**. No new axiom or proof placeholder.
+
+The [interface check](audit/refinement/interfaces.log) preserves the types, explicit/implicit modes, and callable argument names of all **473** [baseline declarations](audit/refinement/old-interface.tsv) checked. This excludes private names, compiler-generated pattern matches and their defining equations; it includes constructors and recursors. In `siteSequence`, the previously positional-only list can now also be supplied by name. No change to a theorem's assumptions was needed.
+
+Each of the four cumulative tips built with `lake build -KCI --iofail`. The final Physlib, PhyslibAlpha and QuantumInfo builds, documentation check and style check passed. The [full linter log](audit/refinement/lint-all.log) passes the Physlib and QuantumInfo proof linters; its optional final transitive-import stage still reports exactly the same 13 files and imports as untouched upstream.
+
+To check compatibility independently, build both source worktrees with the pinned Lean and `lake build -KCI`. Set `OLD`, `NEW` and `EVIDENCE` to their absolute paths (old source at `ec5e86daf8`, new source, and this dossier). The manifest is generated in the old environment so that deleting a public statement in the new one cannot silently remove it from the test.
+
+```bash
+export BASELINE_OLEANS="$OLD/.lake/build/lib/lean" MODEL_MANIFEST="$(mktemp)"
+export MODEL_MODULES="$(sed -n 's/^## `\([^`]*\)`$/\1/p' "$EVIDENCE/SCHEDULE-AXIOMS.md")"
+(cd "$OLD" && EXPORT_MODEL_INTERFACE=1 lake env lean "$EVIDENCE/CompareInterfaces.lean") &&
+  (cd "$NEW" && lake env lean "$EVIDENCE/CompareInterfaces.lean")
+rm -f -- "$MODEL_MANIFEST"
+```
+
 ### Results by model
 
 | Model | What Lean proves | Boundary |
