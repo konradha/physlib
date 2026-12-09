@@ -34,7 +34,8 @@ choice probabilities do not depend on the current state, a common invariant meas
 
 ## iv. References
 
-- Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, §1.6. [ref: levin_peres_wilmer_2009]
+- Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, §§1.5–1.6.
+  [ref: levin_peres_wilmer_2009]
 -/
 
 @[expose] public section
@@ -91,6 +92,26 @@ lemma invariant_of_finite_mixture {ι : Type*} [Fintype ι] (p : ι → ℝ≥0�
       rw [← Finset.sum_mul, hp, one_mul]
 
 /-! ## C. Repeated attempts -/
+
+/-- Compose kernels in chronological order, starting with the identity (Levin et al., §1.5). -/
+noncomputable def sequence {ι : Type*} (step : ι → Kernel α α) (xs : List ι) : Kernel α α :=
+  xs.foldr (fun i rest ↦ rest ∘ₖ step i) Kernel.id
+
+variable {ι : Type*} (step : ι → Kernel α α)
+
+lemma sequence_append (xs ys : List ι) :
+    sequence step (xs ++ ys) = sequence step ys ∘ₖ sequence step xs := by
+  induction xs with
+  | nil => simp [sequence]
+  | cons i xs ih => exact (congrArg (· ∘ₖ step i) ih).trans (comp_assoc ..)
+
+instance [∀ i, IsMarkovKernel (step i)] (xs : List ι) : IsMarkovKernel (sequence step xs) :=
+  xs.foldrRecOn (motive := IsMarkovKernel) _ (inferInstanceAs (IsMarkovKernel Kernel.id))
+    fun _ _ _ _ ↦ inferInstance
+
+lemma invariant_sequence (h : ∀ i, (step i).Invariant μ) (xs : List ι) :
+    (sequence step xs).Invariant μ :=
+  xs.foldrRecOn (motive := (Invariant · μ)) _ Measure.id_comp fun _ ih i _ ↦ ih.comp (h i)
 
 /-- Invariance survives a fixed number of attempts, including zero (Levin et al., §1.5). -/
 lemma Invariant.pow (h : κ.Invariant μ) (k : ℕ) : (κ ^ k).Invariant μ := by

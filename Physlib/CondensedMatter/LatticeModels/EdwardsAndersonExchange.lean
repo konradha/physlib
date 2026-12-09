@@ -75,9 +75,7 @@ lemma mem_exchangePairs_iff {K sweep : ℕ} (a b : Fin K) :
   rw [exchangePairs, List.mem_ofFn]
   constructor
   · rintro ⟨j, h⟩
-    have ha := congrArg (fun e : Fin K × Fin K ↦ e.1.val) h
-    have hb := congrArg (fun e : Fin K × Fin K ↦ e.2.val) h
-    dsimp at ha hb
+    simp only [Prod.mk.injEq, Fin.ext_iff] at h
     omega
   · rintro ⟨hb, hp⟩
     refine ⟨⟨a.val / 2, by have := b.isLt; omega⟩, Prod.ext (Fin.ext ?_) (Fin.ext ?_)⟩ <;>
@@ -128,16 +126,11 @@ lemma exchangePrefix_inputs {K sweep : ℕ} {S : Type*} (test : Fin K × Fin K �
   have hab := h.2.2 e he (a, b) List.mem_cons_self
   have hea := (mem_exchangePairs_iff (sweep := sweep) e.1 e.2).mp
     (by rw [hs]; exact List.mem_append_left _ he)
-  change e.2.val < a.val at hab
-  have ha₁ : a ≠ e.1 := by intro h; rw [h] at hab; omega
-  have ha₂ : a ≠ e.2 := Ne.symm (Fin.ne_of_lt hab)
-  have hb₁ : b ≠ e.1 := by intro h; rw [← h] at hea; omega
-  have hb₂ : b ≠ e.2 := by intro h; rw [← h] at hab; omega
-  simp only [applyExchangeTest]
-  split
-  · simpa [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne ha₁ ha₂,
-      Equiv.swap_apply_of_ne_of_ne hb₁ hb₂] using hy
-  · exact hy
+  have he₁₂ : e.1 < e.2 := by change e.1.val < e.2.val; omega
+  have hab' : a < b := by change a.val < b.val; omega
+  have unchanged (i : Fin K) (hi : e.2 < i) : applyExchangeTest test y e i = y i := by
+    simp [applyExchangeTest, ite_apply, Equiv.swap_apply_of_ne_of_ne (he₁₂.trans hi).ne' hi.ne']
+  exact ⟨(unchanged a hab).trans hy.1, (unchanged b (hab.trans hab')).trans hy.2⟩
 
 /-! ## C. The ideal exchange kernels -/
 
@@ -148,18 +141,16 @@ variable {K L : ℕ} [NeZero L] (J : Site L → Fin 3 → Bool) (kB : BoltzmannC
 pair is the same fixed-disorder ladder law (Hukushima–Nemoto, §II). -/
 noncomputable def exchangePhase (sweep : ℕ) :
     Kernel (Fin K → Site L → Bool) (Fin K → Site L → Bool) :=
-  (exchangePairs K sweep).foldr (fun e k ↦ k ∘ₖ ladderKernel (ensemble J) kB T e.1 e.2) Kernel.id
+  Kernel.sequence (fun e ↦ ladderKernel (ensemble J) kB T e.1 e.2) (exchangePairs K sweep)
 
 instance (sweep : ℕ) : IsMarkovKernel (exchangePhase J kB T sweep) := by
-  apply List.foldrRecOn (motive := IsMarkovKernel) _ _ (inferInstanceAs (IsMarkovKernel Kernel.id))
-  intro k hk e _; infer_instance
+  unfold exchangePhase; infer_instance
 
 lemma exchangePhase_invariant (sweep : ℕ) :
     (exchangePhase J kB T sweep).Invariant (ladderTarget (ensemble J) kB T) := by
-  apply List.foldrRecOn (motive := fun k ↦ Kernel.Invariant k (ladderTarget (ensemble J) kB T))
-    _ _ Measure.id_comp
-  intro k hk e _
-  exact hk.comp (invariant_ladder _ _ _ e.1 e.2)
+  apply Kernel.invariant_sequence
+  intro e
+  exact invariant_ladder (ensemble J) kB T e.1 e.2
 
 /-- Starting at the supplied completed-sweep counter, append the next exchange phase at
 `start + n` after the preceding `n` phases (`ea_device.cu`, main loop). -/
@@ -168,17 +159,24 @@ noncomputable def exchangeRun (start : ℕ) :
   | 0 => Kernel.id
   | n + 1 => exchangePhase J kB T (start + n) ∘ₖ exchangeRun start n
 
-instance (start n : ℕ) : IsMarkovKernel (exchangeRun J kB T start n) := by
+/-- The recursive CPU counter schedule is the chronological list of `n` phases beginning at
+`start` (`ea_device.cu`, main loop). Its successor equation still computes by reflexivity. -/
+lemma exchangeRun_eq_sequence (start n : ℕ) :
+    exchangeRun J kB T start n = Kernel.sequence (exchangePhase J kB T) (List.range' start n) := by
   induction n with
-  | zero => exact inferInstanceAs (IsMarkovKernel Kernel.id)
-  | succ n ih => unfold exchangeRun; infer_instance
+  | zero => rfl
+  | succ n ih =>
+    rw [exchangeRun, ih, List.range'_concat, Kernel.sequence_append]
+    simp [Kernel.sequence]
+
+instance (start n : ℕ) : IsMarkovKernel (exchangeRun J kB T start n) := by
+  rw [exchangeRun_eq_sequence]; infer_instance
 
 /-- Any finite chronological exchange run preserves the product of canonical measures at the
 fixed temperatures and bond field. The composition is not asserted to be reversible. -/
 lemma exchangeRun_invariant (start n : ℕ) :
     (exchangeRun J kB T start n).Invariant (ladderTarget (ensemble J) kB T) := by
-  induction n with
-  | zero => exact Measure.id_comp
-  | succ n ih => exact (exchangePhase_invariant J kB T (start + n)).comp ih
+  rw [exchangeRun_eq_sequence]
+  exact Kernel.invariant_sequence _ (exchangePhase_invariant J kB T) _
 
 end Physlib.CondensedMatter.EdwardsAnderson

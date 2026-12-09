@@ -80,13 +80,10 @@ lemma ladderSweep_invariant (sweep : ℕ) :
 
 /-- Local sweeps and alternating exchanges over consecutive counters (`ea_device.cu:151–157`). -/
 noncomputable def ladderRun (start count : ℕ) :=
-  (List.range' start count).foldr (fun s k ↦ k ∘ₖ ladderSweep J kB T hL s) Kernel.id
+  Kernel.sequence (ladderSweep J kB T hL) (List.range' start count)
 
 lemma ladderRun_invariant (start count : ℕ) :
-    (ladderRun J kB T hL start count).Invariant (ladderTarget (ensemble J) kB T) := by
-  apply List.foldrRecOn (motive := fun k ↦ Kernel.Invariant k (ladderTarget (ensemble J) kB T))
-    _ _ Measure.id_comp
-  intro k hk s _
-  exact hk.comp (ladderSweep_invariant J kB T hL s)
+    (ladderRun J kB T hL start count).Invariant (ladderTarget (ensemble J) kB T) :=
+  Kernel.invariant_sequence _ (ladderSweep_invariant J kB T hL) _
 
 end Physlib.CondensedMatter.EdwardsAnderson

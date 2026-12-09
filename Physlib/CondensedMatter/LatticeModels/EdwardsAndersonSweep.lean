@@ -157,12 +157,7 @@ private lemma parallel_empty : parallelUpdate J kB T ∅ = Kernel.id := by
   classical
   apply Kernel.ext fun σ ↦ Measure.ext_of_singleton fun τ ↦ ?_
   change Measure.pi _ {τ} = Measure.dirac σ {τ}
-  rw [Measure.pi_singleton]
-  by_cases he : σ = τ
-  · subst τ; simp [spinLaw]
-  · obtain ⟨i, hi⟩ : ∃ i, σ i ≠ τ i := Function.ne_iff.mp he
-    rw [Finset.prod_eq_zero (Finset.mem_univ i) (by simp [spinLaw, hi])]
-    simp [he]
+  simp [Measure.pi_singleton, spinLaw, Set.indicator, Fintype.prod_boole, funext_iff]
 
 private lemma pi_split {I : Type} [Fintype I] (i : I) (a b : ℝ≥0∞)
     (μ ν η : I → Measure Bool) [∀ j, IsProbabilityMeasure (μ j)]
@@ -200,21 +195,14 @@ private lemma parallel_insert (hL : 2 ∣ L) (s : Finset (Site L)) (i : Site L) 
 
 /-- A list of sites attempted from head to tail, with each acceptance recomputed from the
 current state (Metropolis et al., §II). -/
-noncomputable def siteSequence : List (Site L) → Kernel (Site L → Bool) (Site L → Bool)
-  | [] => Kernel.id
-  | i :: l => siteSequence l ∘ₖ fixedSite J kB T i
+noncomputable def siteSequence (l : List (Site L)) := Kernel.sequence (fixedSite J kB T) l
 
 instance (l : List (Site L)) : IsMarkovKernel (siteSequence J kB T l) := by
-  induction l with
-  | nil => exact inferInstanceAs (IsMarkovKernel Kernel.id)
-  | cons i l ih =>
-    exact inferInstanceAs (IsMarkovKernel (siteSequence J kB T l ∘ₖ fixedSite J kB T i))
+  unfold siteSequence; infer_instance
 
 lemma siteSequence_invariant (l : List (Site L)) :
-    (siteSequence J kB T l).Invariant ((ensemble J).μProd kB T) := by
-  induction l with
-  | nil => exact Measure.id_comp
-  | cons i l ih => exact ih.comp (fixedSite_invariant J kB T i)
+    (siteSequence J kB T l).Invariant ((ensemble J).μProd kB T) :=
+  Kernel.invariant_sequence _ (fixedSite_invariant J kB T) l
 
 /-- In a duplicate-free list of sites of one color, recomputed acceptances give exactly the
 same kernel as evaluating all spin laws in parallel against the initial configuration. -/
@@ -225,7 +213,8 @@ lemma sequence_eq_parallel (hL : 2 ∣ L) (c : ZMod 2) (l : List (Site L)) (hd :
   | nil => exact (parallel_empty J kB T).symm
   | cons i l ih =>
     rw [List.nodup_cons] at hd
-    rw [siteSequence, ih hd.2 (fun j hj ↦ hc j (List.mem_cons_of_mem _ hj)), List.toFinset_cons]
+    change siteSequence J kB T l ∘ₖ _ = _
+    rw [ih hd.2 (fun j hj ↦ hc j (List.mem_cons_of_mem _ hj)), List.toFinset_cons]
     exact (parallel_insert J kB T hL _ i (by simpa using hd.1) fun j hj ↦
       (hc j (List.mem_cons_of_mem _ (by simpa using hj))).trans (hc i List.mem_cons_self).symm).symm
 
