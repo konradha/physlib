@@ -51,30 +51,19 @@ variable {L : ℕ} [NeZero L]
 /-- Oriented hop branch of `fast.hpp`, §`delta`. Read counts and potentials from the stored words,
 not by recomputing the configuration. The short-range predicate uses wrapped coordinates. -/
 def wordHopDelta (K : Bool) (w : Site L → PackedWord) (localFlag : Bool) (a b : Site L) : ℤ :=
-  let t := wordSpecies (w a)
-  let m := fun x ↦ wordCount (w x)
-  2 * (wordPotential K (w b) - wordPotential K (w a) - preferred t * m b -
-    if localFlag = true ∨ wrappedL1 a b ≤ 2 then
-      if localFlag = true ∨ b ∈ neighbors a then m a + m b - 2 * preferred t
-      else commonCount (wordSpecies ∘ w) a b
-    else 0)
+  hopCost (wordSpecies ∘ w) (wordCount ∘ w) (wordPotential K ∘ w) nearPair localFlag a b
 
 /-- Branch on the two stored species as in `fast.hpp`, §§`delta`, `attempt`; a like-species
 proposal has zero cost and the caller records it as a hold. -/
 def wordDelta (K : Bool) (w : Site L → PackedWord) (localFlag : Bool) (a b : Site L) : ℤ :=
-  let t := fun x ↦ wordSpecies (w x)
-  let m := fun x ↦ wordCount (w x)
-  if t a = t b then 0 else if t a = 0 then wordHopDelta K w localFlag b a
-  else if t b = 0 then wordHopDelta K w localFlag a b
-  else ownEnergy (t b) (m a) + ownEnergy (t a) (m b) - ownEnergy (t a) (m a) - ownEnergy (t b) (m b)
+  swapCost (wordSpecies ∘ w) (wordCount ∘ w) (wordHopDelta K w localFlag) a b
 
 /-- Coherent packed reads, including the near-pair guard, yield the change of Eq. (1). -/
 lemma wordDelta_rebuild (hL : 4 ≤ L) (K : Bool) (σ : Site L → Fin 3) (localFlag : Bool)
     (a b : Site L) (hl : localFlag = true → b ∈ neighbors a) :
     wordDelta K (rebuildWord K σ) localFlag a b = energy (σ ∘ Equiv.swap a b) - energy σ := by
   rw [energy_swap_sub, ← guardedSwapDelta_eq_affectedDelta hL σ localFlag a b hl]
-  have hs : wordSpecies ∘ rebuildWord K σ = σ := funext fun _ ↦ by simp [Function.comp_apply]
-  simp [wordDelta, wordHopDelta, guardedSwapDelta, guardedHopDelta, hs, siteEnergy]
+  simp [wordDelta, guardedSwapDelta, swapCost, wordHopDelta, guardedHopDelta, Function.comp_def]
 
 /-! ## B. Replay with a running energy -/
 
@@ -110,21 +99,14 @@ def checkpoint (K : Bool) (σ : Site L → Fin 3) := (rebuildWord K σ, energy �
 /-- One step reads the same acceptance argument and commutes with reconstruction. -/
 lemma packedAttempt_checkpoint (hL : 4 ≤ L) (K : Bool) (σ : Site L → Fin 3) (p : Draw L) :
     packedAttempt K (checkpoint K σ) p = checkpoint K (referenceAttempt σ p) := by
-  have one (flag : Bool) (a b : Site L) (f : ℤ → Bool) (hl : flag = true → b ∈ neighbors a) :
-      (if wordSpecies (rebuildWord K σ a) ≠ wordSpecies (rebuildWord K σ b) ∧
-          f (wordDelta K (rebuildWord K σ) flag a b) = true then
-        (commitInPlace K (rebuildWord K σ) a b, energy σ + wordDelta K (rebuildWord K σ) flag a b)
-       else checkpoint K σ) = checkpoint K (if σ a ≠ σ b ∧
-          f (energy (σ ∘ Equiv.swap a b) - energy σ) = true then σ ∘ Equiv.swap a b else σ) := by
-    rw [wordDelta_rebuild hL K σ flag a b hl]
-    simp only [wordSpecies_rebuildWord]
+  cases p <;> simp only [packedAttempt, referenceAttempt, Draw.run, checkpoint,
+    wordSpecies_rebuildWord]
+  all_goals
+    rw [wordDelta_rebuild hL K σ _ _ _ (by simp [neighbors])]
     split_ifs with h
     · rw [commitInPlace_rebuild K σ (fun e ↦ h.1 (congrArg σ e))]
-      simp [checkpoint]
+      simp
     · rfl
-  cases p with
-  | near a d f => exact one true a _ f fun _ ↦ Finset.mem_image.mpr ⟨d, Finset.mem_univ _, rfl⟩
-  | far a b f => exact one false a b f (by simp)
 
 /-- Every finite prefix of CPU proposals has the correct words and running energy, for either
 layout (`fast.hpp`, §§`commit`, `attempt`). No claim about the floating-point test is needed. -/

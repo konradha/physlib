@@ -144,14 +144,7 @@ private lemma exchangeWords_rebuild (K : Bool) (σ : Site L → Fin 3) {a b : Si
     (ha : σ a ≠ 0) (hb : σ b ≠ 0) :
     exchangeWords K (rebuildWord K σ) σ (coordination σ) a b =
       rebuildWord K (σ ∘ Equiv.swap a b) := by
-  have occ (x : Site L) : occupation (σ (Equiv.swap a b x)) = occupation (σ x) := by
-    by_cases hx : x = a
-    · simp [hx, occupation, ha, hb]
-    by_cases hy : x = b
-    · simp [hy, occupation, ha, hb]
-    rw [Equiv.swap_apply_of_ne_of_ne hx hy]
-  have hc (x : Site L) : coordination (σ ∘ Equiv.swap a b) x = coordination σ x := by
-    simp only [coordination, Function.comp_apply, occ]
+  have hc := coordination_exchange σ ha hb
   unfold exchangeWords
   apply writes_rebuild K σ _ _ _ _ (by simpa using hab)
   · intro p hp

@@ -95,38 +95,34 @@ lemma wrappedL1_le_two_of_common (hL : 2 ≤ L) {a b x : Site L}
 
 /-! ## B. Guarded energy difference -/
 
+/-- The nonlocal CPU prefilter on unpacked coordinates (`lattice.hpp:98–108`). -/
+def nearPair (a b : Site L) : Bool := decide (wrappedL1 a b ≤ 2)
+
 /-- Coherent-cache hop formula including the `local` and `nearPair` checks (`fast.hpp:131–146`). -/
 def guardedHopDelta (σ : Site L → Fin 3) (isLocal : Bool) (a b : Site L) : ℤ :=
-  2 * (potential σ b - potential σ a - preferred (σ a) * coordination σ b -
-    if isLocal = true ∨ wrappedL1 a b ≤ 2 then
-      if isLocal = true ∨ b ∈ neighbors a then coordination σ a + coordination σ b -
-        2 * preferred (σ a) else commonCount σ a b
-    else 0)
+  hopCost σ (coordination σ) (potential σ) nearPair isLocal a b
 
 private lemma guardedHopDelta_eq (hL : 4 ≤ L) (σ : Site L → Fin 3) {isLocal : Bool}
     {a b : Site L} (hl : isLocal = true → b ∈ neighbors a) :
     guardedHopDelta σ isLocal a b = cachedHopDelta σ a b := by
   have h₂ : 2 ≤ L := by omega
+  unfold guardedHopDelta cachedHopDelta hopCost nearPair
   by_cases hab : b ∈ neighbors a
-  · simp [guardedHopDelta, cachedHopDelta, hab, wrappedL1_eq_one_of_adjacent h₂ hab]
+  · simp [hab, wrappedL1_eq_one_of_adjacent h₂ hab]
   have hn := mt hl hab
   by_cases h : wrappedL1 a b ≤ 2
-  · simp [guardedHopDelta, cachedHopDelta, hab, hn, h]
+  · simp [hab, hn, h]
   have hc : commonCount σ a b = 0 := by
     apply Finset.sum_eq_zero
     intro x hx
     obtain ⟨ha, hb⟩ := Finset.mem_inter.mp hx
     exact (h (wrappedL1_le_two_of_common h₂ ha hb)).elim
-  simp [guardedHopDelta, cachedHopDelta, hab, hn, h, hc]
+  simp [hab, hn, h, hc]
 
 /-- Raw integer delta from `fast.hpp:123–153`, including orientation, holds, and `nearPair`.
 Only the unpacked mathematics of the branch is modeled. -/
 def guardedSwapDelta (σ : Site L → Fin 3) (isLocal : Bool) (a b : Site L) : ℤ :=
-  if σ a = σ b then 0
-  else if σ a = 0 then guardedHopDelta σ isLocal b a
-  else if σ b = 0 then guardedHopDelta σ isLocal a b
-  else ownEnergy (σ b) (coordination σ a) + ownEnergy (σ a) (coordination σ b) -
-    siteEnergy σ a - siteEnergy σ b
+  swapCost σ (coordination σ) (guardedHopDelta σ isLocal) a b
 
 /-- With coherent input potentials/counts and actual neighbor endpoints for a local attempt,
 the guarded CPU integer formula gives the affected-set delta. No bit-packing claim is made. -/
@@ -134,7 +130,7 @@ lemma guardedSwapDelta_eq_affectedDelta (hL : 4 ≤ L) (σ : Site L → Fin 3) (
     (a b : Site L) (hl : isLocal = true → b ∈ neighbors a) :
     guardedSwapDelta σ isLocal a b = affectedDelta σ a b := by
   rw [← cachedSwapDelta_eq_affectedDelta σ hL]
-  simp only [guardedSwapDelta, cachedSwapDelta, guardedHopDelta_eq hL σ hl,
+  simp only [guardedSwapDelta, cachedSwapDelta, swapCost, guardedHopDelta_eq hL σ hl,
     guardedHopDelta_eq hL σ (fun h => mem_neighbors_comm.mp (hl h))]
 
 end Physlib.CondensedMatter.NishikawaHukushima
