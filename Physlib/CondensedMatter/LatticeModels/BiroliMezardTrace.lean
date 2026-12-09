@@ -74,9 +74,7 @@ def referenceDecision (σ : Site L → Fin 4) (r : Raw L) : Option Bool :=
 private lemma mem_candidates_of_eligible {m : Mode} {n : Fin 4 → ℕ} (σ : State L n)
     (i : m.Index L) (h : eligible m (σ.val.val (endpoints m i).1)
       (σ.val.val (endpoints m i).2) = true) : i ∈ candidates m σ := by
-  cases m with
-  | nonlocal => simpa [eligible, endpoints, candidates] using h
-  | hop => simpa [eligible, endpoints, candidates] using h
+  cases m <;> simpa [eligible, endpoints, candidates] using h
 
 /-- At a legal packing, the bit fields and full reference agree even on redraws
 (`bm.hpp`, §§`eligible`, `allowed`). -/
@@ -123,9 +121,14 @@ def referenceAttempt {q : ℕ} (s : LegalTags L q) (r : Raw L) : LegalTags L q :
     ⟨s.val ∘ Equiv.swap (endpoints r.1 r.2).1 (endpoints r.1 r.2).2, (accepted_spec h).2⟩
   else s
 
+/-- Reuse an already-read verdict: only an accepted proposal writes cells and tags
+(`bm.cpp`, §`advance`). The clock can inspect the same verdict without rechecking legality. -/
+@[inline] def applyDecision (p : Packed L) (r : Raw L) (d : Option Bool) : Packed L :=
+  if d = some true then apply p (endpoints r.1 r.2).1 (endpoints r.1 r.2).2 else p
+
 /-- A step reading and updating the same packed storage (`bm.hpp`, §§`allowed`, `apply`). -/
 def packedAttempt (p : Packed L) (r : Raw L) : Packed L :=
-  if decision p r = some true then apply p (endpoints r.1 r.2).1 (endpoints r.1 r.2).2 else p
+  applyDecision p r (decision p r)
 
 /-- Agreement after any finite list of *raw* candidates; specializing to a prefix also proves
 coherence before the very next read of the cache (`bm.cpp`, §`step`). -/
@@ -133,7 +136,7 @@ lemma replay_rebuild (hL : 4 ≤ L) (q : ℕ) (s : LegalTags L q) (rs : List (Ra
     rs.foldl packedAttempt (rebuild q s.val) = rebuild q (rs.foldl referenceAttempt s).val := by
   apply List.foldl_hom (fun s : LegalTags L q ↦ rebuild q s.val)
   intro t r
-  simp only [packedAttempt, referenceAttempt, decision_rebuild hL q t.val t.property]
+  simp only [packedAttempt, applyDecision, referenceAttempt, decision_rebuild hL q t.val t.property]
   split <;> rename_i h
   · simp [apply_rebuild (by omega : 3 ≤ L) q t.val _ _ (accepted_spec h).1]
   · simp

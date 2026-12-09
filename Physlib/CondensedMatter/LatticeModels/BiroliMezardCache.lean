@@ -137,36 +137,26 @@ checks, and the species packing is legal. No failed validation or exception is m
 def unpack (q : ℕ) (labels : Site L → ℕ) (sites : List (Site L)) : Packed L :=
   ⟨sites.foldl unpackAt (fun x ↦ BitVec.ofNat 8 (speciesOfTag q (labels x)).val), labels⟩
 
-private lemma fold_unpack (σ : Site L → Fin 4) (sites : List (Site L)) (doneSites : Set (Site L))
-    [DecidablePred (· ∈ doneSites)] (hn : sites.Nodup) (hd : ∀ x ∈ sites, x ∉ doneSites) :
-    sites.foldl unpackAt (fun x ↦ encode (σ x)
-      (if x ∈ doneSites then occupiedNeighbors σ x else 0)) =
-      fun x ↦ encode (σ x) (if x ∈ sites ∨ x ∈ doneSites then occupiedNeighbors σ x else 0) := by
-  induction sites generalizing doneSites with
-  | nil => simp
-  | cons a sites ih =>
-    have ha := hd a (by simp)
-    have hσ : (cellSpecies ∘ fun x ↦ encode (σ x)
-        (if x ∈ doneSites then occupiedNeighbors σ x else 0)) = σ := by
+private lemma fold_unpack (σ : Site L → Fin 4) (sites : List (Site L)) (hn : sites.Nodup) :
+    sites.foldl unpackAt (fun x ↦ BitVec.ofNat 8 (σ x).val) =
+      fun x ↦ encode (σ x) (if x ∈ sites then occupiedNeighbors σ x else 0) := by
+  induction sites using List.reverseRecOn with
+  | nil => simp [encode]
+  | append_singleton sites a ih =>
+    obtain ⟨hd, ha⟩ := List.nodup_append.mp hn
+    have fresh : a ∉ sites := fun h ↦ ha.2 a h a (by simp) rfl
+    rw [List.foldl_append, ih hd]
+    have types : (cellSpecies ∘ fun x ↦ encode (σ x)
+        (if x ∈ sites then occupiedNeighbors σ x else 0)) = σ := by
       funext x
       apply species_encode
       split <;> first | exact count_bound _ _ | decide
-    have step : unpackAt (fun x ↦ encode (σ x)
-        (if x ∈ doneSites then occupiedNeighbors σ x else 0)) a =
-        fun x ↦ encode (σ x) (if x ∈ insert a doneSites then occupiedNeighbors σ x else 0) := by
-      funext x
-      by_cases hx : x = a
-      · subst x
-        simp only [unpackAt, hσ, Function.update_self, ha, Set.mem_insert_iff, true_or,
-          ↓reduceIte]
-        simpa [encode] using or_count (σ a) (occupiedNeighbors σ a)
-      · simp [unpackAt, hx]
-    rw [List.foldl_cons, step, ih (insert a doneSites) hn.of_cons]
-    · funext x
-      simp [or_left_comm, or_assoc]
-    · intro x hx
-      exact fun he ↦ (Set.mem_insert_iff.mp he).elim (fun e ↦ hn.notMem (e ▸ hx))
-        (hd x (by simp [hx]))
+    funext x
+    by_cases h : x = a
+    · subst x
+      simp only [List.foldl_cons, List.foldl_nil, unpackAt, types, Function.update_self]
+      simpa [fresh, encode] using or_count (σ a) (occupiedNeighbors σ a)
+    · simp [unpackAt, h]
 
 /-- After validation, visiting each site once gives exactly the fresh count and tag arrays
 (`bm.hpp`, lines 101–122), in any order even though earlier neighbors already have high bits. -/
@@ -174,7 +164,7 @@ lemma unpack_eq_rebuild (q : ℕ) (labels : Site L → ℕ) (sites : List (Site 
     (hn : sites.Nodup) (hc : ∀ x, x ∈ sites) : unpack q labels sites = rebuild q labels := by
   unfold unpack rebuild
   congr 1
-  simpa [encode, hc] using fold_unpack (speciesOfTag q ∘ labels) sites ∅ hn (by simp)
+  simpa [hc] using fold_unpack (speciesOfTag q ∘ labels) sites hn
 
 /-! ## C. Endpoint and shell writes -/
 

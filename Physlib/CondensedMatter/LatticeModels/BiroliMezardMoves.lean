@@ -115,7 +115,9 @@ a positive `choices` count; an empty eligible pool cannot yield a counted attemp
 noncomputable def kernel (m : Mode) : Kernel (State L n) (State L n) :=
   ConditionalProposal.kernel (candidates m) (step m)
 
-private lemma candidates_nonempty (m : Mode) [NeZero (choices L n m)] (σ : State L n) :
+/-- Either clock can complete a counted draw whenever its fixed inventory gives a nonempty
+pool (`bm.cpp`, §`advance`). Labels do not affect this test. -/
+lemma candidates_nonempty (m : Mode) [NeZero (choices L n m)] (σ : State L n) :
     (candidates m σ).Nonempty := Finset.card_pos.mp (by rw [candidates_card]; exact NeZero.pos _)
 
 instance (m : Mode) [NeZero (choices L n m)] : IsMarkovKernel (kernel (L := L) (n := n) m) :=
@@ -172,11 +174,8 @@ lemma reverse_event (m : Mode) {σ τ : State L n} (hne : σ ≠ τ) (i : m.Inde
     by_cases hb : σ.val.val (signedStep a (d, s)) = 0
     · have he := (legalSwap_eq_iff a _ hne).mp (by simpa [step, hb] using hs)
       have hback : FixedInventory.swap (signedStep a (d, s)) a τ.val = σ.val := by
-        calc
-          _ = FixedInventory.swap a (signedStep a (d, s)) τ.val := by
-            apply Subtype.ext
-            simp only [FixedInventory.swap, Equiv.swap_comm (signedStep a (d, s)) a]
-          _ = σ.val := by rw [← he, FixedInventory.swap_swap]
+        apply Subtype.ext
+        simp [← he, FixedInventory.swap, Function.comp_def, Equiv.swap_comm (signedStep a (d, s)) a]
       simp [reverse, candidates, step, signedStep_reverse a (d, s), legalSwap_eq_iff _ _ hne.symm,
         hback,
         show τ.val.val a = 0 by rw [← he]; simpa [FixedInventory.swap] using hb,
@@ -192,8 +191,7 @@ lemma invariant (m : Mode) [NeZero (choices L n m)]
     (fun x y => (candidates_card m x).trans (candidates_card m y).symm)
     (reverse m) (reverse_reverse m) (reverse_event m)
   intro σ τ
-  rw [← ofReal_measureReal (μ := (ensemble L n).μProd kB T) (s := {σ}),
-    ← ofReal_measureReal (μ := (ensemble L n).μProd kB T) (s := {τ}),
-    μProd_singleton, μProd_singleton]
+  apply (measureReal_eq_measureReal_iff (by finiteness) (by finiteness)).mp
+  rw [μProd_singleton, μProd_singleton]
 
 end Physlib.CondensedMatter.BiroliMezard

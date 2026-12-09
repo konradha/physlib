@@ -98,26 +98,16 @@ lemma taggedSweepKernel_invariant (m : Mode) [NeZero (choices L n m)] (sweeps : 
 lemma map_taggedSweepKernel (m : Mode) (sweeps : ℕ) (σ : TaggedState L n) :
     (taggedSweepKernel m sweeps σ).map (fun τ : TaggedState L n ↦ τ.1) =
       sweepKernel m sweeps σ.1 := by
-  let f := fun τ : TaggedState L n ↦ τ.1
-  have hf : Measurable f := measurable_of_countable _
-  let π := Kernel.deterministic f hf
-  have step_eq : π ∘ₖ taggedKernel m = kernel m ∘ₖ π := by
-    rw [Kernel.deterministic_comp_eq_map, Kernel.comp_deterministic_eq_comap]
-    ext1 τ
-    exact (Kernel.map_apply _ hf τ).trans (map_taggedKernel m τ)
-  have iterate_eq (k : ℕ) : π ∘ₖ (taggedKernel m ^ k) = (kernel m ^ k) ∘ₖ π := by
-    induction k with
-    | zero =>
-      rw [pow_zero, pow_zero]
-      exact (Kernel.comp_id π).trans (Kernel.id_comp π).symm
-    | succ k ih =>
-      rw [pow_succ, pow_succ]
-      change π ∘ₖ ((taggedKernel m ^ k) ∘ₖ taggedKernel m) =
-        ((kernel m ^ k) ∘ₖ kernel m) ∘ₖ π
-      rw [← Kernel.comp_assoc, ih, Kernel.comp_assoc, step_eq, Kernel.comp_assoc]
-  have h := iterate_eq (sweeps * particleCount n)
-  rw [Kernel.deterministic_comp_eq_map, Kernel.comp_deterministic_eq_comap] at h
-  exact (Kernel.map_apply _ hf σ).symm.trans (congrArg (fun κ : Kernel _ _ ↦ κ σ) h)
+  have hf : Measurable (fun τ : TaggedState L n ↦ τ.1) := measurable_of_countable _
+  unfold taggedSweepKernel sweepKernel
+  generalize sweeps * particleCount n = k
+  induction k generalizing σ with
+  | zero => rw [pow_zero, pow_zero]; exact Measure.map_dirac' hf σ
+  | succ k ih =>
+    simp only [Kernel.pow_add, pow_one, Kernel.comp_apply]
+    rw [Measure.map_bind (Kernel.aemeasurable _) hf.aemeasurable,
+      ← map_taggedKernel m σ, Measure.bind_map hf.aemeasurable (Kernel.aemeasurable _)]
+    simp only [ih]
 
 end Ideal
 
@@ -135,14 +125,15 @@ def consumeBudget (p : Packed L) : ℕ → List (Raw L) → Option (Packed L × 
   | _ + 1, [] => none
   | k + 1, r :: rs =>
     let d := decision p r
-    let p' := if d = some true then apply p (endpoints r.1 r.2).1 (endpoints r.1 r.2).2 else p
-    consumeBudget p' (if d.isSome then k else k + 1) rs
+    consumeBudget (applyDecision p r d) (if d.isSome then k else k + 1) rs
 
 /-- Count eligible decisions against the *evolving* cache, including rejections (`bm.cpp`,
 lines 48–56). -/
 def eligibleCount (p : Packed L) : List (Raw L) → ℕ
   | [] => 0
-  | r :: rs => (if (decision p r).isSome then 1 else 0) + eligibleCount (packedAttempt p r) rs
+  | r :: rs =>
+    let d := decision p r
+    (if d.isSome then 1 else 0) + eligibleCount (applyDecision p r d) rs
 
 private lemma consumeBudget_cons (p : Packed L) (k : ℕ) (r : Raw L) (rs : List (Raw L)) :
     consumeBudget p (k + 1) (r :: rs) =
@@ -167,7 +158,7 @@ lemma consumeBudget_spec (p : Packed L) (k : ℕ) (rs : List (Raw L)) (p' : Pack
       rw [consumeBudget_cons] at h
       obtain ⟨used, hu, hc, hp⟩ := ih _ _ h
       refine ⟨r :: used, congrArg (r :: ·) hu, ?_, hp⟩
-      simp only [eligibleCount, hc]
+      rw [eligibleCount, ← packedAttempt, hc]
       split <;> omega
 
 /-- Finite-tape truncation is failure precisely when the supplied prefix is too short in
@@ -179,7 +170,7 @@ lemma consumeBudget_eq_none_iff (p : Packed L) (k : ℕ) (rs : List (Raw L)) :
   | cons r rs ih =>
     cases k with
     | zero => simp [consumeBudget]
-    | succ k => rw [consumeBudget_cons, ih, eligibleCount]; split <;> omega
+    | succ k => rw [consumeBudget_cons, ih, eligibleCount, ← packedAttempt]; split <;> omega
 
 /-- On a t154 sweep budget, replay from unpack performs `sweeps * (10*q)` eligible attempts.
 Its final bytes and tags agree with a full packing check on exactly the consumed raw prefix. -/

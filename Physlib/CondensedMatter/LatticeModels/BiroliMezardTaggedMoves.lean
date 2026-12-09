@@ -128,11 +128,8 @@ species-based redraw filter, never a filter on the inequality of the particle id
 noncomputable def taggedKernel (m : Mode) : Kernel (TaggedState L n) (TaggedState L n) :=
   ConditionalProposal.kernel (fun σ ↦ candidates m σ.1) (taggedStep m)
 
-private lemma taggedPool_nonempty (m : Mode) [NeZero (choices L n m)] (σ : TaggedState L n) :
-    (candidates m σ.1).Nonempty := Finset.card_pos.mp (by rw [candidates_card]; exact NeZero.pos _)
-
 instance (m : Mode) [NeZero (choices L n m)] : IsMarkovKernel (taggedKernel (L := L) (n := n) m) :=
-  ConditionalProposal.isMarkovKernel _ _ (taggedPool_nonempty m)
+  ConditionalProposal.isMarkovKernel _ _ (fun σ ↦ candidates_nonempty m σ.1)
 
 /-- The species trajectory has the same one-step law for every labeling of the initial packing. -/
 lemma map_taggedKernel (m : Mode) (σ : TaggedState L n) :
@@ -149,9 +146,7 @@ private lemma reverse_swap (m : Mode) (i : m.Index L) :
   | nonlocal => rfl
   | hop =>
     obtain ⟨x, d, s⟩ := i
-    have h : signedStep (signedStep x (d, s)) (d, !s) = x :=
-      congrArg Prod.fst (reverse_reverse (L := L) .hop (x, d, s))
-    simp only [endpoints, reverse, h, Equiv.swap_comm (signedStep x (d, s)) x]
+    simp only [endpoints, reverse, signedStep_reverse x (d, s), Equiv.swap_comm (signedStep x _) x]
 
 private lemma tagged_reverse_event (m : Mode) {σ τ : TaggedState L n} (hne : σ ≠ τ)
     (i : m.Index L) (hi : i ∈ candidates m σ.1) (hs : taggedStep m σ i = τ) :
@@ -168,12 +163,11 @@ invariant. This does not require communicating between all tag arrangements. -/
 lemma taggedKernel_invariant (m : Mode) [NeZero (choices L n m)]
     (kB : BoltzmannConstant) (T : Temperature) :
     (taggedKernel m).Invariant ((taggedEnsemble L n).μProd kB T) := by
-  refine ConditionalProposal.invariant _ _ _ ?_ (taggedPool_nonempty m)
+  refine ConditionalProposal.invariant _ _ _ ?_ (fun σ ↦ candidates_nonempty m σ.1)
     (fun x y ↦ (candidates_card m x.1).trans (candidates_card m y.1).symm)
     (reverse m) (reverse_reverse m) (tagged_reverse_event m)
   intro x y
-  rw [← ofReal_measureReal (μ := (taggedEnsemble L n).μProd kB T) (s := {x}),
-    ← ofReal_measureReal (μ := (taggedEnsemble L n).μProd kB T) (s := {y}),
-    tagged_μProd_singleton, tagged_μProd_singleton]
+  apply (measureReal_eq_measureReal_iff (by finiteness) (by finiteness)).mp
+  rw [tagged_μProd_singleton, tagged_μProd_singleton]
 
 end Physlib.CondensedMatter.BiroliMezard
