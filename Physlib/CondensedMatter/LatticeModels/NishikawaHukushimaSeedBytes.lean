@@ -50,15 +50,9 @@ def seedPack (b : BitVec 8) (bits : Fin 3 × Bool → Bool) : BitVec 8 :=
 
 lemma seedPack_type (b : BitVec 8) (bits : Fin 3 × Bool → Bool) :
     (seedPack b bits).toNat % 4 = b.toNat % 4 := by
-  unfold seedPack
-  rw [BitVec.toNat_or]
-  change (_ ||| _) % 2 ^ 2 = _
-  rw [Nat.or_mod_two_pow, BitVec.toNat_and, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-  have low := Nat.and_two_pow_sub_one_eq_mod b.toNat 2
-  change b.toNat &&& 3 = b.toNat % 4 at low
-  change (b.toNat &&& 3) % 4 ||| _ = b.toNat % 4
-  rw [low]
-  simp
+  suffices (seedPack b bits).setWidth 2 = b.setWidth 2 from congrArg BitVec.toNat this
+  simp [seedPack, BitVec.setWidth_shiftLeft_of_le (by decide : 2 ≤ 8)]
+  exact BitVec.and_allOnes
 
 lemma inputMask_seedPack (b : BitVec 8) (bits : Fin 3 × Bool → Bool) (v : Fin 3 × Bool) :
     inputMask (seedPack b bits) v = bits v := by

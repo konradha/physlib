@@ -69,26 +69,15 @@ lemma net_add (qs : List (Site L × ℤ)) (p : Site L × ℤ) (x : Site L) :
     · rw [add, ite_eq_right h]
       simp [net, ih, add_assoc]
 
-private lemma mem_add (qs : List (Site L × ℤ)) (p : Site L × ℤ) (x : Site L) :
-    x ∈ (add qs p).map Prod.fst ↔ x = p.1 ∨ x ∈ qs.map Prod.fst := by
+private lemma keys_add (qs : List (Site L × ℤ)) (p : Site L × ℤ) :
+    (add qs p).map Prod.fst = if p.1 ∈ qs.map Prod.fst then qs.map Prod.fst
+      else qs.map Prod.fst ++ [p.1] := by
   induction qs with
   | nil => simp [add]
   | cons q qs ih =>
-    by_cases h : p.1 = q.1 <;> simp [add, h, ih, or_left_comm]
-
-private lemma nodup_add (qs : List (Site L × ℤ)) (p : Site L × ℤ)
-    (hn : (qs.map Prod.fst).Nodup) : ((add qs p).map Prod.fst).Nodup := by
-  induction qs with
-  | nil => simp [add]
-  | cons q qs ih =>
-    obtain ⟨hq, ht⟩ := List.nodup_cons.mp hn
-    by_cases h : p.1 = q.1 <;> simp [add, h, hq, ht, mem_add, ih ht, Ne.symm] at *
-
-private lemma length_add (qs : List (Site L × ℤ)) (p : Site L × ℤ) :
-    (add qs p).length ≤ qs.length + 1 := by
-  induction qs with
-  | nil => simp [add]
-  | cons q qs ih => by_cases h : p.1 = q.1 <;> simp [add, h]; omega
+    by_cases same : p.1 = q.1
+    · simp [add, same]
+    · by_cases inside : p.1 ∈ qs.map Prod.fst <;> simp [add, same, ih, inside]
 
 private lemma fold_spec (ps qs : List (Site L × ℤ)) (x : Site L) :
     net (ps.foldl add qs) x = net qs x + net ps x ∧
@@ -99,11 +88,18 @@ private lemma fold_spec (ps qs : List (Site L × ℤ)) (x : Site L) :
   | nil => simp [net]
   | cons p ps ih =>
     obtain ⟨hn, hm, hu, hl⟩ := ih (add qs p)
-    have hb := length_add qs p
-    refine ⟨?_, ?_, fun h => hu (nodup_add qs p h), ?_⟩
-    · simp [hn, net_add, net, add_assoc]
-    · simp [hm, mem_add, or_left_comm, or_assoc]
-    · simp only [List.foldl_cons, List.length_cons]; omega
+    refine ⟨by simp [hn, net_add, net, add_assoc], ?_, ?_, ?_⟩
+    · rw [List.foldl_cons, hm, keys_add]
+      split <;> simp_all [or_left_comm, or_assoc]
+    · intro h
+      apply hu
+      rw [keys_add]
+      split
+      · exact h
+      · rename_i fresh
+        simpa only [List.concat_eq_append] using List.Nodup.concat fresh h
+    · have hk := congrArg List.length (keys_add qs p)
+      split at hk <;> simp at hk <;> simp only [List.foldl_cons, List.length_cons] <;> omega
 
 /-- Sites with no owner get zero coordination change (`fast.hpp:86–96`). -/
 lemma net_eq_zero_of_notMem (rows : List (Site L × ℤ)) (x : Site L)
@@ -171,11 +167,11 @@ private lemma step_iff (a x : Site L) (v : Fin 3 × Bool) :
     simpa using (congrArg (fun y => signedStep y (v.1, !(!v.2))) h).symm.trans
       (signedStep_reverse x (v.1, !v.2))
 
-private lemma net_append (ps qs : List (Site L × ℤ)) (x : Site L) :
-    net (ps ++ qs) x = net ps x + net qs x := by
+private lemma net_eq_sum (ps : List (Site L × ℤ)) (x : Site L) :
+    net ps x = (ps.map fun p => if p.1 = x then p.2 else 0).sum := by
   induction ps with
-  | nil => simp [net]
-  | cons p ps ih => simp [net, ih, add_assoc]
+  | nil => rfl
+  | cons p ps ih => simp [net, ih]
 
 private lemma reversed_sum (f : Fin 3 × Bool → ℤ) :
     (directions.map (fun v => f (v.1, !v.2))).sum = ∑ v, f v := by
@@ -185,11 +181,7 @@ private lemma reversed_sum (f : Fin 3 × Bool → ℤ) :
 private lemma net_shell (a x : Site L) (n : ℤ) :
     net (directions.map (fun v => (signedStep a v, n))) x =
       ∑ v : Fin 3 × Bool, if signedStep x v = a then n else 0 := by
-  rw [← reversed_sum]
-  generalize directions = ds
-  induction ds with
-  | nil => simp [net]
-  | cons v ds ih => simp [net, step_iff a x, ih]
+  simp only [net_eq_sum, List.map_map, Function.comp_def, step_iff a x, ← reversed_sum]
 
 /-- Merging both shells gives the incoming signed occupation change in Eq. (1), with all
 six direction labels (including coincident endpoints on small tori), `fast.hpp:79–85`. -/
@@ -199,7 +191,9 @@ lemma net_gather (a b : Site L) (dn : ℤ) (x : Site L) : net (gather a b dn) x 
   rw [gather, (fold_spec _ [] x).1, Finset.sum_add_distrib]
   by_cases hd : dn = 0
   · simp [visits, hd, net]
-  · simp [visits, hd, net, net_append, net_shell]
+  · simp only [visits, ite_eq_right hd, net, ite_self, zero_add]
+    rw [net_eq_sum, List.map_append, List.sum_append, ← net_eq_sum, ← net_eq_sum,
+      net_shell, net_shell]
 
 /-! ## C. Six-direction scatter -/
 
@@ -217,22 +211,12 @@ private lemma send_eq (x s : Site L) (q z : ℤ) : send x s q z =
     z + ∑ v : Fin 3 × Bool, if signedStep x v = s then q else 0 := by
   by_cases h : q = 0
   · simp [send, h]
-  · rw [send, ite_eq_right h, ← reversed_sum]
+  · rw [send, ite_eq_right h, ← net_shell]
     generalize directions = ds
     induction ds generalizing z with
-    | nil => simp
+    | nil => simp [net]
     | cons v ds ih =>
-      rw [List.foldl_cons, ih]
-      simp only [List.map_cons, List.sum_cons, step_iff s x]
-      split <;> simp_all [add_assoc]
-
-private lemma net_perm {ps qs : List (Site L × ℤ)} (h : ps.Perm qs) (x : Site L) :
-    net ps x = net qs x := by
-  induction h with
-  | nil => rfl
-  | cons _ _ ih => simp only [net, ih]
-  | swap => simp only [net, add_left_comm]
-  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+      by_cases hit : signedStep s v = x <;> simp [net, hit, ih, add_assoc]
 
 private lemma loop_eq (rows : List (Site L × ℤ)) (dq : Site L → ℤ → ℤ) (x : Site L) (z : ℤ) :
     rows.foldl (fun acc p => send x p.1 (dq p.1 p.2) acc) z =
@@ -247,8 +231,8 @@ private lemma loop_eq (rows : List (Site L × ℤ)) (dq : Site L → ℤ → ℤ
 /-- Reordering the outer loop in `fast.hpp:97–102` does not change any incoming increment. -/
 lemma scatter_perm {ps qs : List (Site L × ℤ)} (h : ps.Perm qs)
     (dq : Site L → ℤ → ℤ) (x : Site L) : scatter ps dq x = scatter qs dq x := by
-  simp only [scatter, loop_eq, zero_add]
-  exact Finset.sum_congr rfl fun v _ => net_perm (h.map _) (signedStep x v)
+  simp only [scatter, loop_eq, zero_add, net_eq_sum, List.map_map]
+  exact Finset.sum_congr rfl fun v _ => (h.map _).sum_eq
 
 /-- A write on every owner, and no writes elsewhere, represents the sitewise increment
 `f` exactly (`fast.hpp:87–96`). -/

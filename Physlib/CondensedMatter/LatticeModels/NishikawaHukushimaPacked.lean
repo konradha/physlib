@@ -49,7 +49,7 @@ abbrev PackedWord := ZMod 65536
 
 /-- Sum of the six neighboring coordination excesses of Eq. (1) (`fast.hpp:112–116`). -/
 def shellCharge {L : ℕ} (σ : Site L → Fin 3) (x : Site L) : ℤ :=
-  ∑ v : Fin 3 × Bool, charge (σ (signedStep x v)) (coordination σ (signedStep x v))
+  shellFromCounts σ (coordination σ) x
 
 /-- Biased upper field including the optional on-site contribution (`fast.hpp:117`). -/
 def upperField (K : Bool) (t : Fin 3) (m S : ℤ) := S + (if K then cacheBase t m + 64 else 32)
@@ -204,8 +204,9 @@ def CorrectMask (σ : Site L → Fin 3) (mask : Site L → Fin 3 × Bool → Boo
 /-- The CPU initializer obtains *all* counts from the supplied masks, not by inspecting the
 surrounding species (`fast.hpp:109–119`). -/
 def initWord (K : Bool) (σ : Site L → Fin 3) (mask : Site L → Fin 3 × Bool → Bool)
-    (x : Site L) : PackedWord := packWord K (σ x) (maskCount (mask x))
-  (∑ v : Fin 3 × Bool, charge (σ (signedStep x v)) (maskCount (mask (signedStep x v))))
+    (x : Site L) : PackedWord :=
+  let count := fun z => maskCount (mask z)
+  packWord K (σ x) (count x) (shellFromCounts σ count x)
 
 lemma maskCount_eq_coordination {σ : Site L → Fin 3} {mask : Site L → Fin 3 × Bool → Bool}
     (h : CorrectMask σ mask) (x : Site L) : maskCount (mask x) = coordination σ x := by
@@ -237,7 +238,7 @@ def initByteWord (K : Bool) (bytes : Site L → BitVec 8) (valid : ∀ x, (bytes
     (x : Site L) : PackedWord :=
   let t := fun z => inputSpecies (bytes z) (valid z)
   let m := fun z => (((bytes z >>> 2).cpop.toNat) : ℤ)
-  packWord K (t x) (m x) (∑ v : Fin 3 × Bool, charge (t (signedStep x v)) (m (signedStep x v)))
+  packWord K (t x) (m x) (shellFromCounts t m x)
 
 lemma initByteWord_eq_rebuildWord (bytes : Site L → BitVec 8)
     (valid : ∀ z, (bytes z).toNat % 4 < 3) (species : ∀ z, inputSpecies (bytes z) (valid z) = σ z)

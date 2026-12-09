@@ -120,60 +120,38 @@ private lemma ownerPass_spec (fields : Site L → ℤ → PackedWord → ℤ × 
     funext x
     rw [bump_eval, add_assoc]
 
-private lemma send_eval (s x : Site L) (q z : ℤ) (w : Site L → PackedWord) (base : PackedWord)
-    (hw : w x = base + ((32 * z : ℤ) : PackedWord)) :
-    send s q w x = base + ((32 * Owner.send x s q z : ℤ) : PackedWord) := by
+/-- The observed word tracks the scalar scatter accumulator in units of 32 modulo `2^16`. -/
+private abbrev Tracks (x : Site L) (base : PackedWord) (w : Site L → PackedWord) (z : ℤ) : Prop :=
+  w x = base + ((32 * z : ℤ) : PackedWord)
+
+private lemma send_tracks (s x : Site L) (q z : ℤ) (w : Site L → PackedWord) (base : PackedWord)
+    (hw : Tracks x base w z) : Tracks x base (send s q w) (Owner.send x s q z) := by
   by_cases hq : q = 0
   · simpa only [send, Owner.send, ite_eq_left hq] using hw
   simp only [send, Owner.send, ite_eq_right hq, shellWrites]
-  generalize Owner.directions = ds
-  induction ds generalizing w z with
-  | nil => exact hw
-  | cons v ds ih =>
-    simp only [List.foldl_cons]
-    apply ih
-    by_cases h : signedStep s v = x <;> simp [bump, h, hw, mul_add, add_assoc]
-
-private lemma scatter_eval (rows : List (Site L × ℤ)) (dq : Site L → ℤ → ℤ) (x : Site L)
-    (w : Site L → PackedWord) (base : PackedWord) (z : ℤ)
-    (hw : w x = base + ((32 * z : ℤ) : PackedWord)) :
-    ((rows.map fun p => (p.1, dq p.1 p.2)).foldl (fun tab p => send p.1 p.2 tab) w) x =
-      base + ((32 * rows.foldl (fun acc p => Owner.send x p.1 (dq p.1 p.2) acc) z : ℤ) :
-        PackedWord) := by
-  induction rows generalizing w z with
-  | nil => exact hw
-  | cons p ps ih => exact ih _ _ (send_eval p.1 x _ z w base hw)
+  apply List.foldl_rel (r := Tracks x base) hw
+  intro v _ tab acc h
+  by_cases hit : signedStep s v = x <;> simp [Tracks, bump, hit, h, mul_add, add_assoc]
 
 private lemma scatter_saved (rows : List (Site L × ℤ)) (dq : Site L → ℤ → ℤ)
     (w : Site L → PackedWord) (x : Site L) :
     ((rows.map fun p => (p.1, dq p.1 p.2)).foldl (fun tab p => send p.1 p.2 tab) w) x =
-      w x + ((32 * Owner.scatter rows dq x : ℤ) : PackedWord) :=
-  scatter_eval rows dq x w (w x) 0 (by simp)
+      w x + ((32 * Owner.scatter rows dq x : ℤ) : PackedWord) := by
+  rw [List.foldl_map, Owner.scatter]
+  exact List.foldl_rel (r := Tracks x (w x)) (by simp [Tracks])
+    (fun p _ tab z h => send_tracks p.1 x (dq p.1 p.2) z tab (w x) h)
 
 private lemma hop_eq (K : Bool) (w : Site L → PackedWord) (a b : Site L) :
     hop K w a b = hopWords K w (wordSpecies ∘ w) (wordCount ∘ w) a b := by
   let t := wordSpecies ∘ w
-  let m := wordCount ∘ w
   let rows := Owner.gather a b (occupation (t b) - occupation (t a))
   let f := hopFields K a b (t a) (t b)
-  have next (s : Site L) : (if s = a then t b else if s = b then t a else t s) =
-      t (Equiv.swap a b s) := by
-    by_cases ha : s = a
-    · simp [ha]
-    by_cases hb : s = b
-    · subst s; simp [ha]
-    simp [ha, hb, Equiv.swap_apply_of_ne_of_ne ha hb]
   change (ownerPass f rows w).2.foldl _ (ownerPass f rows w).1 = _
   rw [ownerPass_spec f rows w w (Owner.gather_nodup _ _ _) (fun _ _ => rfl)]
   funext x
   rw [scatter_saved rows (fun s dn => (f s dn (w s)).2)]
-  have fields (s : Site L) (dn : ℤ) : f s dn (w s) =
-      (ownIncrement K (t s) (t (Equiv.swap a b s)) (m s) (m s + dn),
-       charge (t (Equiv.swap a b s)) (m s + dn) - charge (t s) (m s)) := by
-    rw [← next s]
-    rfl
-  simp only [fields]
-  rfl
+  simp only [hopWords, writes, rows, f, hopFields, t, Function.comp_apply,
+    Equiv.swap_apply_def, apply_ite w, apply_ite wordSpecies]
 
 private lemma bump_comm (w : Site L → PackedWord) (s r : Site L) (n m : ℤ) :
     bump (bump w s n) r m = bump (bump w r m) s n := by
@@ -183,11 +161,7 @@ private lemma bump_comm (w : Site L → PackedWord) (s r : Site L) (n m : ℤ) :
 private lemma bump_shell (ds : List (Fin 3 × Bool)) (s r : Site L) (q m : ℤ)
     (w : Site L → PackedWord) :
     shellWrites ds s q (bump w r m) = bump (shellWrites ds s q w) r m := by
-  induction ds generalizing w with
-  | nil => rfl
-  | cons v ds ih =>
-    change shellWrites ds s q (bump (bump w r m) _ _) = bump (shellWrites ds s q (bump w _ _)) r m
-    rw [bump_comm w, ih]
+  exact List.foldl_hom (fun tab => bump tab r m) (fun tab v => bump_comm tab r _ m _)
 
 private lemma paired (ds : List (Fin 3 × Bool)) (a b : Site L) (d : ℤ) (w : Site L → PackedWord) :
     ds.foldl (fun tab v => bump (bump tab (signedStep a v) (32 * d)) (signedStep b v) (32 * -d)) w =
@@ -200,17 +174,8 @@ private lemma paired (ds : List (Fin 3 × Bool)) (a b : Site L) (d : ℤ) (w : S
 
 private lemma shell_eq_send (s : Site L) (q : ℤ) (w : Site L → PackedWord) :
     shellWrites Owner.directions s q w = send s q w := by
-  by_cases hq : q = 0
-  · subst q
-    simp only [send, shellWrites, mul_zero]
-    generalize Owner.directions = ds
-    induction ds generalizing w with
-    | nil => rfl
-    | cons v ds ih =>
-      rw [List.foldl_cons, ih]
-      funext x
-      simp [bump]
-  · simp [send, hq]
+  by_cases hq : q = 0 <;> simp [send, hq, shellWrites]
+  exact List.foldl_fixed' (fun v => funext fun x => by simp [bump]) _
 
 private lemma exchange_eq (K : Bool) (w : Site L → PackedWord) {a b : Site L} (hab : a ≠ b) :
     exchange K w a b = exchangeWords K w (wordSpecies ∘ w) (wordCount ∘ w) a b := by
@@ -245,11 +210,8 @@ def commitInPlace (K : Bool) (w : Site L → PackedWord) (a b : Site L) : Site L
 /-- The ordered owner/charge loops implement the additive update (`fast.hpp:60–102`). -/
 lemma commitInPlace_eq (K : Bool) (w : Site L → PackedWord) {a b : Site L} (hab : a ≠ b) :
     commitInPlace K w a b = commitWords K w a b := by
-  by_cases h : wordSpecies (w a) ≠ 0 ∧ wordSpecies (w b) ≠ 0
-  · simpa only [commitInPlace, commitWords, ite_eq_left h, Function.comp_def] using
-      InPlace.exchange_eq K w hab
-  · simpa only [commitInPlace, commitWords, ite_eq_right h, Function.comp_def] using
-      InPlace.hop_eq K w a b
+  simp only [commitInPlace, commitWords, InPlace.exchange_eq K w hab, InPlace.hop_eq,
+    Function.comp_def]
 
 /-- The ordered writes preserve both packed layouts for distinct endpoints (`fast.hpp:60–102`). -/
 lemma commitInPlace_rebuild (K : Bool) (σ : Site L → Fin 3) {a b : Site L} (hab : a ≠ b) :
